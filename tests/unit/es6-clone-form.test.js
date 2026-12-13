@@ -1,4 +1,4 @@
-// Unit tests for ES6-JavaScript/index.js in a simulated browser (jsdom).
+// Unit tests for legacy/es6/index.js in a simulated browser (jsdom).
 // The script runs as soon as it is imported, so each test builds the page first
 // and then imports a fresh copy of the script.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,7 +46,7 @@ const FORM = `
 async function setup({ addButton = '<button type="button" id="btnAdd">Add person</button>', html } = {}) {
   document.body.innerHTML = html ?? FORM.replace("ADD_BUTTON", addButton);
   vi.resetModules();
-  await import("../../ES6-JavaScript/index.js");
+  await import("../../legacy/es6/index.js");
   return {
     add: document.getElementById("btnAdd"),
     del: document.getElementById("btnDel"),

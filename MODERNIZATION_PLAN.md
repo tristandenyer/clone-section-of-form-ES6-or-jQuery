@@ -1,6 +1,6 @@
 # Modernization plan: clone-section-of-form
 
-Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 merged (PR #28), Phase 4 done, 2026-12-13. Before this work, the last code change was 2019-09-29.
+Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 merged (PR #28), Phase 4 merged (PR #29), Phase 5 done, 2026-12-13. Before this work, the last code change was 2019-09-29.
 
 ## 1. What the repo is today
 
@@ -163,20 +163,32 @@ The `<script>` build calls `autoInit()` when the page loads and exposes `window.
 
 Accessibility: focus moves to the first field of a new item; after a removal, to the next item (or the previous one, or the add button). A polite live region announces "Added person 3", "Removed person 2" and "Maximum of 5 reached".
 
-### Phase 4 — Demos and docs — DONE
+### Phase 4 — Demos and docs — DONE (PR #29)
 
 1. No GitHub Pages site: decided against it. The demos run locally with `npm run serve`. `scripts/check-demo-links.mjs` checks every local link in the demo pages, in CI and in `npm run check`.
 2. Pages: `demo/index.html` (two groups, `data-` attributes), `demo/bootstrap.html` (Bootstrap 5.3), `demo/api.html` (`cloneGroup()` with a `<dialog>` confirmation, custom messages, event log). The 0.x and jQuery demos are linked as older versions. Each page has browser tests with an accessibility check.
 3. `clone-demo-rollup-js/` deleted. The README covers bundler use (`import { autoInit }`).
 4. Found while building the API demo: `cloneGroup()` failed on an element without `data-clone-group`. Fixed, with a unit test.
 
-### Phase 5 — jQuery version (≈ 1 hour)
+### Phase 5 — Older versions — DONE
 
-Move `jQuery/` to `legacy/jquery/`, keep Phase 1 fixes, mark it "maintenance only" in the README.
+1. `jQuery/` moved to `legacy/jquery/` and `ES6-JavaScript/` to `legacy/es6/`, with their demos, tests and docs updated. Both get bug and security fixes only.
+2. A short README stays at each old path and points to the new one, because GitHub does not redirect moved folders and older pages link to them.
 
-## 6. Decisions needed from you
+### Phase 6 — Release 1.0.0 — TO DO
 
-1. Keep the npm name `@tristandenyer/clone-form`? (Recommended: yes.)
-2. jQuery version: keep as maintenance-only (recommended), or delete?
-3. Rename the GitHub repo (for example to `clone-form`)? GitHub redirects the old URL.
-4. Ship Phase 1 as `0.1.5` before the rewrite? (Recommended: yes, it is a small change.)
+Decided: release as `1.0.0` (not a pre-release). Do not publish `0.1.5-alpha`: npm ranges such as `^0.1.4-alpha` never match a pre-release with a different patch number, so nobody would receive it.
+
+1. You, on npmjs.com: package `@tristandenyer/clone-form` → Settings → Trusted publishing → GitHub Actions. Owner `tristandenyer`, repository `clone-section-of-form-ES6-or-jQuery`, workflow `release.yml`.
+2. You, on GitHub: publish a release with tag `v1.0.0`. The release workflow checks the tag against `package.json`, runs every test, and publishes with provenance.
+3. Claude: confirm `latest` is `1.0.0`, the provenance badge shows on npmjs.com, a clean project can install and import it, and the jsDelivr link in the README serves the file.
+4. You (needs your npm login): `npm deprecate @tristandenyer/clone-form@"<1.0.0" "Use 1.0. Migration guide: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#migrating-from-0x"`.
+
+## 6. Decisions made
+
+1. Keep the npm name `@tristandenyer/clone-form`.
+2. Keep the jQuery version, in maintenance mode (now in `legacy/jquery/`).
+3. Keep the GitHub repo name.
+4. Do not publish `0.1.5-alpha` (first planned, then dropped; see Phase 6). Deprecate 0.x after 1.0 is out.
+5. No GitHub Pages site; the demos run locally.
+6. Release as `1.0.0`, not a pre-release.

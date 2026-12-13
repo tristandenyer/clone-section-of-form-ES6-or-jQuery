@@ -15,14 +15,14 @@ export default [
   },
   {
     // Scripts that run in the browser as classic <script> files.
-    files: ["ES6-JavaScript/**/*.js", "jQuery/js/**/*.js"],
+    files: ["legacy/es6/**/*.js", "legacy/jquery/js/**/*.js"],
     languageOptions: {
       sourceType: "script",
       globals: { ...globals.browser },
     },
   },
   {
-    files: ["jQuery/js/**/*.js"],
+    files: ["legacy/jquery/js/**/*.js"],
     languageOptions: {
       ecmaVersion: 5,
       globals: { ...globals.jquery },

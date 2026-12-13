@@ -246,8 +246,8 @@ Update the server code that reads the fields: the names are different.
 
 ## Older versions
 
-- [`ES6-JavaScript/`](ES6-JavaScript/): the 0.x plain JavaScript script. Bug fixes only. `npm install @tristandenyer/clone-form@legacy`.
-- [`jQuery/`](jQuery/): the jQuery version, for jQuery 3.x and 4.x. Bug fixes only.
+- [`legacy/es6/`](legacy/es6/): the 0.x plain JavaScript script. Bug fixes only. `npm install @tristandenyer/clone-form@legacy`.
+- [`legacy/jquery/`](legacy/jquery/): the jQuery version, for jQuery 3.x and 4.x. Bug fixes only.
 
 Each folder's README lists its demo pages. Changes are in [CHANGELOG.md](CHANGELOG.md).
 

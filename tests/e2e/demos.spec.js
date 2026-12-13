@@ -9,19 +9,20 @@ const MAX = 5;
 
 const single = { add: "#btnAdd", del: "#btnDel", cls: "clonedInput", prefix: "entry" };
 const PAGES = [
-  { file: "ES6-JavaScript/demo.html", groups: [single] },
-  { file: "jQuery/dynamic-form.html", groups: [single] },
-  { file: "jQuery/dynamic-form-bootstrap-3-0.html", groups: [single] },
-  { file: "jQuery/dynamic-form-bootstrap-4-0.html", groups: [single] },
-  ...["jQuery/dynamic-form-bootstrap-3-3-4-multiple.html", "jQuery/dynamic-form-bootstrap-4-0-multiple.html"].map(
-    (file) => ({
-      file,
-      groups: [
-        { add: "#btnAdd_1", del: "#btnDel_1", cls: "clonedInput_1", prefix: "entry" },
-        { add: "#btnAdd_2", del: "#btnDel_2", cls: "clonedInput_2", prefix: "phone" },
-      ],
-    }),
-  ),
+  { file: "legacy/es6/demo.html", groups: [single] },
+  { file: "legacy/jquery/dynamic-form.html", groups: [single] },
+  { file: "legacy/jquery/dynamic-form-bootstrap-3-0.html", groups: [single] },
+  { file: "legacy/jquery/dynamic-form-bootstrap-4-0.html", groups: [single] },
+  ...[
+    "legacy/jquery/dynamic-form-bootstrap-3-3-4-multiple.html",
+    "legacy/jquery/dynamic-form-bootstrap-4-0-multiple.html",
+  ].map((file) => ({
+    file,
+    groups: [
+      { add: "#btnAdd_1", del: "#btnDel_1", cls: "clonedInput_1", prefix: "entry" },
+      { add: "#btnAdd_2", del: "#btnDel_2", cls: "clonedInput_2", prefix: "phone" },
+    ],
+  })),
 ];
 
 /** Visible text of a <button>, or the value of an <input type="button">. */

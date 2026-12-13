@@ -1,6 +1,6 @@
 /*
 Author: Tristan Denyer (based on Charlie Griefer's original clone code, and some great help from Dan - see his comments in blog post)
-GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/jQuery
+GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/legacy/jquery
 Ver: 0.9.6.0
 Last updated: Dec 13, 2026
 
