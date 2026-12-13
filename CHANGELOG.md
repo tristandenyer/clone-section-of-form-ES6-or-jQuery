@@ -3,6 +3,7 @@
 ## ES6 0.1.5-alpha and jQuery 0.9.6.0 (2026-12-13)
 
 ### Fixed
+
 - Radio buttons in a copied section all got the same `id`, so their labels pointed at the wrong button. Each radio now gets its own `id`.
 - Checkbox labels in a copied section still pointed at the checkboxes in section 1 (ES6 version). Clicking "Apple" in section 2 toggled the box in section 1.
 - The Twitter field in a copied section kept its original `id` and `name` and kept the typed value (ES6 version).
@@ -12,24 +13,26 @@
 - The ES6 script threw an error when the page did not have `#btnAdd`, `#btnDel` or `#entry1`. It now does nothing on such pages.
 
 ### Changed
+
 - Both scripts now renumber every `id`, `for`, `name`, `aria-describedby`, `aria-labelledby` and `aria-controls` inside a copied section. You no longer list each field in the script. Field names come out the same as before (`ID2_first_name`).
 - New sections are copied from the first section, not the last one.
 - Focus moves to the first field of a new section.
 - The jQuery scripts work with jQuery 3.x and 4.x, and skip animations when the user has turned on "reduce motion".
 
 ### Security
+
 - Demo pages now load jQuery 4.1.0 (was 1.11.2 and 3.2.1, both with known cross-site scripting flaws). The bundled `jquery-1.11.2.min.js` and the `document.write` fallback are removed.
 - Demo pages no longer load Bootstrap's JavaScript (Bootstrap 3.3.4 and 4.0.0 have known cross-site scripting flaws; the demos never used it). Bootstrap CSS is now 3.4.1 or 4.6.2.
 - Every CDN file is loaded with an `integrity` hash.
 
 ### Demo pages
+
 - Fixed invalid HTML: `<h2>` closed with `</h1>`, `name` on `<h2>`, `<legend>` outside a `<fieldset>`, a `<fieldset>` that crossed the section boundary, duplicate `id`s.
 - Checkbox and radio groups now have a group label that screen readers announce.
 - Text color contrast now meets WCAG AA (4.5:1). Pages declare `lang="en"`.
 - Dead links point to archived copies; `http://` links changed to `https://`.
 - New look for all demo pages, from one shared stylesheet (`css/demo.css`). It replaces the inline styles and `css/styles.css`, which pointed to a background image that was not in the repo.
 - The ES6 demo's "see other demo" link pointed to a file that does not exist in its folder.
-
 
 ## Earlier jQuery versions (2012–2015)
 

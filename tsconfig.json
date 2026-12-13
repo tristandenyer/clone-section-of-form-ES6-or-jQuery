@@ -1,0 +1,16 @@
+{
+  // Type-checks the plain JavaScript files without compiling them.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "es2022",
+    "module": "nodenext",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true
+  },
+  // The jQuery scripts are in maintenance mode and are checked by ESLint only.
+  "include": ["ES6-JavaScript/index.js"]
+}

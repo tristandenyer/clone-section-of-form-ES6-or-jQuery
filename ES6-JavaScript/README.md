@@ -26,7 +26,7 @@ Or copy `index.js` into your project and load it at the end of `<body>`.
   <div id="entry1" class="clonedInput">
     <h2 class="heading-reference">Entry #1</h2>
     <label for="first_name">First name</label>
-    <input id="first_name" name="first_name" type="text">
+    <input id="first_name" name="first_name" type="text" />
   </div>
 
   <button type="button" id="btnAdd">Add person</button>

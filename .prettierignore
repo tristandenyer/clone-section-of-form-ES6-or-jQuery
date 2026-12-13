@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+coverage/
+package-lock.json
+clone-demo-rollup-js/
+**/*.min.js
+# Demo pages: formatting HTML would rewrite whitespace inside inline text.
+**/*.html
+CLAUDE.md

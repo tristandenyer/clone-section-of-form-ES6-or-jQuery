@@ -55,40 +55,44 @@ const SECTION_ID_PREFIX = "entry";
 const LIMIT_LABEL = "You've reached the limit";
 
 // Attributes that hold one or more element IDs, separated by spaces.
-const ID_REFERENCE_ATTRIBUTES = [
-  "aria-describedby",
-  "aria-labelledby",
-  "aria-controls",
-];
+const ID_REFERENCE_ATTRIBUTES = ["aria-describedby", "aria-labelledby", "aria-controls"];
 
 // Input types whose `value` is fixed by the page author and must not be cleared.
-const KEEP_VALUE_TYPES = [
-  "checkbox",
-  "radio",
-  "hidden",
-  "button",
-  "submit",
-  "reset",
-  "image",
-];
+const KEEP_VALUE_TYPES = ["checkbox", "radio", "hidden", "button", "submit", "reset", "image"];
 
-// <button> shows its text content; <input type="button"> shows its value.
+/** @typedef {HTMLButtonElement | HTMLInputElement} Button */
+
+/**
+ * <button> shows its text content; <input type="button"> shows its value.
+ * @param {Button} button
+ * @returns {string}
+ */
 function getButtonLabel(button) {
-  return button.tagName === "INPUT" ? button.value : button.textContent;
+  return button instanceof HTMLInputElement ? button.value : (button.textContent ?? "");
 }
 
+/**
+ * @param {Button} button
+ * @param {string} text
+ */
 function setButtonLabel(button, text) {
-  if (button.tagName === "INPUT") {
+  if (button instanceof HTMLInputElement) {
     button.value = text;
   } else {
     button.textContent = text;
   }
 }
 
-function countSections() {
-  return document.getElementsByClassName(SECTION_CLASS).length;
+/** @returns {HTMLCollectionOf<Element>} every section on the page, in order */
+function getSections() {
+  return document.getElementsByClassName(SECTION_CLASS);
 }
 
+/**
+ * Gives the copied section and everything inside it new, unique ids and names.
+ * @param {HTMLElement} section
+ * @param {number} newNum
+ */
 function renumberSection(section, newNum) {
   const prefix = `ID${newNum}_`;
 
@@ -98,28 +102,33 @@ function renumberSection(section, newNum) {
     el.id = prefix + el.id;
   });
 
-  section.querySelectorAll("label[for]").forEach((label) => {
+  section.querySelectorAll("label").forEach((label) => {
+    if (!label.htmlFor) return;
     label.htmlFor = prefix + label.htmlFor;
   });
 
   ID_REFERENCE_ATTRIBUTES.forEach((attr) => {
     section.querySelectorAll(`[${attr}]`).forEach((el) => {
-      const ids = el.getAttribute(attr).trim().split(/\s+/);
+      const ids = (el.getAttribute(attr) ?? "").trim().split(/\s+/);
       el.setAttribute(attr, ids.map((id) => prefix + id).join(" "));
     });
   });
 
-  section
-    .querySelectorAll("input[name], select[name], textarea[name], button[name]")
-    .forEach((field) => {
-      field.name = prefix + field.name;
-    });
+  /** @type {NodeListOf<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>} */
+  const fields = section.querySelectorAll("input[name], select[name], textarea[name], button[name]");
+  fields.forEach((field) => {
+    field.name = prefix + field.name;
+  });
 
   section.querySelectorAll(".heading-reference").forEach((heading) => {
     heading.textContent = `Entry #${newNum}`;
   });
 }
 
+/**
+ * Empties what a user could have entered; keeps values set by the page author.
+ * @param {HTMLElement} section
+ */
 function clearSection(section) {
   section.querySelectorAll("input").forEach((input) => {
     const type = input.type.toLowerCase();
@@ -144,16 +153,18 @@ function clearSection(section) {
   });
 }
 
+/** @param {HTMLElement} section */
 function focusFirstField(section) {
+  /** @type {HTMLElement | null} */
   const field = section.querySelector(
-    "input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])"
+    "input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])",
   );
   if (field) field.focus();
 }
 
 function init() {
-  const btnAdd = document.getElementById("btnAdd");
-  const btnDel = document.getElementById("btnDel");
+  const btnAdd = /** @type {Button | null} */ (document.getElementById("btnAdd"));
+  const btnDel = /** @type {Button | null} */ (document.getElementById("btnDel"));
   const firstSection = document.getElementById(SECTION_ID_PREFIX + "1");
 
   // Do nothing on pages that do not have the expected markup.
@@ -162,7 +173,8 @@ function init() {
   const addLabel = getButtonLabel(btnAdd);
 
   function updateButtons() {
-    const num = countSections();
+    if (!btnAdd || !btnDel) return;
+    const num = getSections().length;
     btnDel.disabled = num <= 1;
     if (num >= MAX_SECTIONS) {
       btnAdd.disabled = true;
@@ -174,12 +186,13 @@ function init() {
   }
 
   btnAdd.addEventListener("click", () => {
-    const num = countSections();
+    const sections = getSections();
+    const num = sections.length;
     if (num >= MAX_SECTIONS) return;
 
     const newNum = num + 1;
-    const lastSection = document.getElementById(SECTION_ID_PREFIX + num);
-    const newSection = firstSection.cloneNode(true);
+    const lastSection = sections[num - 1];
+    const newSection = /** @type {HTMLElement} */ (firstSection.cloneNode(true));
 
     renumberSection(newSection, newNum);
     clearSection(newSection);
@@ -190,15 +203,12 @@ function init() {
   });
 
   btnDel.addEventListener("click", () => {
-    const num = countSections();
+    const sections = getSections();
+    const num = sections.length;
     if (num <= 1) return;
 
-    if (
-      confirm(
-        `Are you sure you wish to remove Entry #${num}? This cannot be undone.`
-      )
-    ) {
-      document.getElementById(SECTION_ID_PREFIX + num).remove();
+    if (confirm(`Are you sure you wish to remove Entry #${num}? This cannot be undone.`)) {
+      sections[num - 1].remove();
       updateButtons();
       // The remove button may now be disabled, so move focus somewhere usable.
       (btnDel.disabled ? btnAdd : btnDel).focus();
