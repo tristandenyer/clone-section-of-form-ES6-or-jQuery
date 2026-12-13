@@ -1,0 +1,130 @@
+# Modernization plan: clone-section-of-form
+
+Status: Phase 1 done (not yet committed or published), 2026-12-13. Last code change in the repo: 2019-09-29.
+
+## 1. What the repo is today
+
+A copy-and-edit script that lets a user add and remove repeated sections of a form
+(for example "add another person"). Each new section gets fresh, empty fields with
+unique `id`, `name` and label `for` values, so labels stay connected to their inputs.
+
+Three parts:
+
+| Folder | What it is | State |
+|---|---|---|
+| `jQuery/` | Original script (2013), 5 demo pages for Bootstrap 3.0, 3.3.4, 4.0 | Works, but every field is hard-coded by class name |
+| `ES6-JavaScript/` | Plain JS port, published to npm as `@tristandenyer/clone-form@0.1.4-alpha` | Alpha, has bugs listed below |
+| `clone-demo-rollup-js/` | Rollup 1 starter that imports the npm package | Build tools from 2019, no lockfile |
+
+Core limit of the design: the script only works with the demo form. Every field
+(title, first name, last name, checkboxes 0–2, radio, email) is named in the code.
+To use it on your own form you must rewrite the script. The npm package exports
+nothing; importing it runs code immediately against fixed IDs (`btnAdd`, `btnDel`,
+`entry1`) and throws `TypeError: null` if those elements are not on the page yet.
+
+## 2. Bugs found
+
+ES6 version (`ES6-JavaScript/index.js`):
+
+1. All radio buttons in a cloned section get the same `id` (`ID2_radioitem`). Duplicate IDs; the "Yes"/"No" labels point at the wrong input. (`index.js:104-112`)
+2. Checkbox labels (`.checkboxitem-0` etc.) are not updated, so clicking "Apple" in section 2 toggles the checkbox in section 1. (`index.js:80-95`)
+3. The Twitter field is not updated: the clone keeps `id="twitter_handle"` (duplicate ID) and keeps the typed value.
+4. ~~The `<select>` keeps the value chosen in the section it was copied from.~~ Not a real bug: browser test showed Chrome resets it. The new code resets it anyway.
+5. "You've reached the limit" never shows: the buttons are `<button>` elements, and `setAttribute("value")` does not change a button's text. Same bug in the jQuery version (`.prop("value")`).
+6. Each clone copies the previous section, not the original, so any bug above compounds.
+7. Max of 5 sections and all IDs are hard-coded.
+
+Demo markup (all demo pages):
+
+8. `<h2>…</h1>` mismatched tag; `name` attribute on `<h2>` (not valid HTML).
+9. Checkbox and radio groups use a `<label for>` that points at no element. They should be a `<fieldset>` with a `<legend>`.
+10. `<legend>` is used outside a `<fieldset>`.
+11. Adding or removing a section is not announced to screen readers, and focus is not moved to the removed section's neighbor.
+12. ES6 demo page loads jQuery even though it does not use it, plus a `document.write` fallback.
+
+## 3. Security problems
+
+| Item | Where | Known issues |
+|---|---|---|
+| jQuery 1.11.2 (bundled file + Google CDN) | `jQuery/js/`, 3 pages | CVE-2015-9251, CVE-2019-11358, CVE-2020-11022, CVE-2020-11023 (cross-site scripting) |
+| jQuery 3.2.1 (CDN) | 3 pages | CVE-2019-11358, CVE-2020-11022, CVE-2020-11023 |
+| Bootstrap 3.3.4 JS | 2 pages | CVE-2018-14040/14041/14042, CVE-2019-8331 (cross-site scripting) |
+| Bootstrap 4.0.0-beta.3 / 4.0.0 JS | 3 pages | CVE-2018-14041/14042, CVE-2019-8331 |
+| Rollup 1, `rollup-plugin-*` (deprecated), `serve` 11 | `clone-demo-rollup-js/` | Unmaintained; transitive advisories. No lockfile, so installs are not reproducible |
+| `http://` links, `document.write` script loading | demo pages | Mixed content; `document.write` is blocked in some browsers |
+
+The script itself does not insert user input as HTML, so the script has no
+cross-site scripting problem of its own. The risk is the old libraries the demos load.
+
+## 4. Target: what "useful today" means
+
+One small, dependency-free library that works on **any** form with no code changes:
+
+```html
+<div data-clone-group data-clone-max="5">
+  <fieldset data-clone-item>
+    <legend>Person <span data-clone-index></span></legend>
+    <label for="first_name">First name</label>
+    <input id="first_name" name="people[0][first_name]">
+    <button type="button" data-clone-remove>Remove</button>
+  </fieldset>
+  <button type="button" data-clone-add>Add person</button>
+</div>
+```
+
+```js
+import { cloneGroup } from "@tristandenyer/clone-form";
+const group = cloneGroup(el, { max: 5, onAdd, onRemove });
+```
+
+Behavior:
+- Copies from a clean template (the first section, captured at startup, or a `<template>` element), never from the last section.
+- Rewrites every `id`, `for`, `name`, `aria-describedby`, `aria-labelledby`, `aria-controls` in the section automatically. No per-field code.
+- `name` uses array format (`people[1][first_name]`), which PHP, Rails, Django, Express and `FormData` all read as a list.
+- Re-numbers sections after a removal, so there are no gaps.
+- Remove any section, not only the last. Confirmation is optional (`confirmRemove` callback), not a `confirm()` popup by default.
+- Moves focus to the new section on add; to the next section on remove. Announces changes in an `aria-live` region.
+- Clears all field types: text, email, select (single and multiple), checkbox, radio, textarea, file, date.
+- Fires `clone:add` / `clone:remove` DOM events; exposes `add()`, `remove(i)`, `destroy()`.
+- Works without a framework. Ships ESM, a `<script>` build (IIFE), and TypeScript types.
+
+## 5. Plan, in order
+
+Each phase ends with something that works. Times assume one person.
+
+### Phase 1 — Fix and make safe — DONE (uncommitted)
+1. Bugs 1–3, 5, 6 fixed in the ES6 script and both jQuery scripts. All three now renumber every `id`/`for`/`name`/`aria-*` in a copied section, so no per-field code is needed.
+2. Demo pages: jQuery 4.1.0 with `integrity` hash; jQuery 1.11.2 file and `document.write` fallback deleted; Bootstrap JS removed (never used); Bootstrap CSS 3.4.1 / 4.6.2. Bootstrap 5.3 moves to Phase 4 because it needs new markup.
+3. Markup bugs 8–10 fixed, plus duplicate `id`s, missing `lang`, and color contrast. Dead links point to web.archive.org.
+4. Browser test (Playwright + axe-core, kept outside the repo for now) passes on all 6 pages, with and without animation. Phase 2 moves it into the repo.
+5. Still to do by you: commit, then `npm publish` from `ES6-JavaScript/` for `0.1.5-alpha`.
+
+Not fixed in Phase 1: `clone-demo-rollup-js/` still uses Rollup 1 and plugins that are no longer maintained. Phase 4 deletes the folder.
+
+Dead links found on tristandenyer.com (all return 404): the blog post about this script, `/demos/dynamic-form-*.html`, and `/contact/`.
+
+### Phase 2 — Tooling (≈ 2 hours)
+1. Add `package.json` at root with npm workspaces, `.nvmrc` (Node 22), lockfile.
+2. TypeScript, tsup (ESM + IIFE + `.d.ts`), ESLint 9 flat config, Prettier.
+3. Vitest + jsdom unit tests; Playwright + axe-core for accessibility checks on the demo.
+4. GitHub Actions: lint, test, build on every pull request. Dependabot for npm and Actions.
+
+### Phase 3 — New library, `v1.0.0` (≈ 1–2 days)
+1. Write `src/` per section 4, test first (ID rewriting, name rewriting, clearing each field type, max/min, re-numbering, focus, events).
+2. Accessibility test: every label still points at exactly one input after add, remove, add.
+3. Publish `1.0.0` with npm provenance from GitHub Actions. `0.x` users keep working because the version number changes the major part.
+
+### Phase 4 — Demos and docs (≈ ½ day)
+1. One demo site (`demo/`, built with Vite) deployed to GitHub Pages: plain HTML, Bootstrap 5, and a "multiple independent groups" page.
+2. Replace `clone-demo-rollup-js/` with a short "use with a bundler" section in the README (Vite example). Delete the Rollup folder.
+3. Rewrite root README: install, 10-line quick start, options table, accessibility notes, migration from 0.x.
+
+### Phase 5 — jQuery version (≈ 1 hour)
+Move `jQuery/` to `legacy/jquery/`, keep Phase 1 fixes, mark it "maintenance only" in the README.
+
+## 6. Decisions needed from you
+
+1. Keep the npm name `@tristandenyer/clone-form`? (Recommended: yes.)
+2. jQuery version: keep as maintenance-only (recommended), or delete?
+3. Rename the GitHub repo (for example to `clone-form`)? GitHub redirects the old URL.
+4. Ship Phase 1 as `0.1.5` before the rewrite? (Recommended: yes, it is a small change.)

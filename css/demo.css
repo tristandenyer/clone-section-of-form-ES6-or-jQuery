@@ -1,0 +1,472 @@
+/* ==========================================================================
+   Demo page styles. Shared by every demo page, loaded after Bootstrap.
+
+   You do NOT need this file for the clone script to work. It only makes the
+   demo pages readable.
+
+   Colors (all text colors meet WCAG AA 4.5:1 on their background):
+     page     #EEF1F5   cool grey background
+     surface  #FFFFFF   form panel
+     ink      #1C2430   body text
+     muted    #535D6B   secondary text
+     accent   #2B59C3   links, main buttons, section bar
+     line     #D5DBE3   borders and dividers
+     danger   #A8281F   remove buttons
+   ========================================================================== */
+
+:root {
+  --page: #eef1f5;
+  --surface: #ffffff;
+  --ink: #1c2430;
+  --muted: #535d6b;
+  --accent: #2b59c3;
+  --accent-dark: #1f4396;
+  --accent-tint: #e3ebfb;
+  --line: #d5dbe3;
+  --field-border: #b9c2cf;
+  --danger: #a8281f;
+  --radius: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a,
+a:visited {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a:hover,
+a:focus {
+  color: var(--accent-dark);
+}
+
+/* Top and bottom link bars ------------------------------------------------- */
+
+.O_o {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  font-size: 0.875rem;
+  margin: 0 !important;
+}
+.O_o:last-child {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  margin-top: 3rem !important;
+}
+.O_o br {
+  display: none;
+}
+.O_o a,
+.O_o a:link,
+.O_o a:visited {
+  display: inline-block;
+  padding: 0.75rem 1rem;
+  color: var(--muted);
+  text-decoration: none;
+  border: 0;
+}
+.O_o a:hover,
+.O_o a:focus {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Page column -------------------------------------------------------------- */
+
+#wrapper {
+  width: auto;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Intro (".well" was a grey box in Bootstrap 3) */
+.well {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 3rem 0 1.75rem;
+}
+.well h2 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+.well p {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  margin: 0;
+  max-width: 36rem;
+}
+
+/* Form panel --------------------------------------------------------------- */
+
+#sign-up_area {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2rem 2.25rem 1.5rem;
+}
+
+#sign-up_area > fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+#sign-up_area > fieldset > legend {
+  border: 0;
+  width: auto;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Each copyable section: a blue bar on the left shows where one ends and the
+   next begins. The section heading is the strongest type in the form. */
+.clonedInput,
+.clonedInput_1,
+.clonedInput_2 {
+  border-left: 3px solid var(--accent);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  margin: 0 0 1.75rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.clonedInput_1,
+.clonedInput_2 {
+  margin-bottom: 0.75rem;
+}
+.heading-reference {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 1rem;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+
+/* A section that was just added flashes a light blue background once, so the
+   user sees what changed. Runs when the element appears on the page. */
+.clonedInput + .clonedInput,
+.clonedInput_1 + .clonedInput_1,
+.clonedInput_2 + .clonedInput_2 {
+  animation: section-added 1.2s ease-out;
+}
+@keyframes section-added {
+  from {
+    background-color: var(--accent-tint);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clonedInput + .clonedInput,
+  .clonedInput_1 + .clonedInput_1,
+  .clonedInput_2 + .clonedInput_2 {
+    animation: none;
+  }
+}
+
+/* Labels and help text ----------------------------------------------------- */
+
+label,
+.group-label,
+.control-label {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.375rem;
+}
+.form-check-label,
+.checkbox-inline,
+.radio,
+.checkbox label {
+  font-weight: 400;
+}
+.help-block,
+.form-help {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 0.375rem 0 0;
+}
+.form-group,
+.input-group.form-group {
+  margin-bottom: 1.25rem;
+}
+
+/* Fields ------------------------------------------------------------------- */
+
+.form-control,
+.no-framework input[type="text"],
+.no-framework input[type="email"],
+.no-framework input[type="tel"],
+.no-framework select,
+.no-framework textarea {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  box-shadow: none;
+  box-sizing: border-box;
+}
+.form-control::placeholder,
+.no-framework ::placeholder {
+  color: #6b7482;
+  opacity: 1;
+}
+.form-control:focus,
+.no-framework input:focus,
+.no-framework select:focus,
+.no-framework textarea:focus,
+.btn:focus,
+.no-framework input[type="button"]:focus,
+.no-framework input[type="submit"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(43, 89, 195, 0.3);
+}
+textarea.form-control,
+.no-framework textarea {
+  min-height: 6rem;
+}
+
+/* "@" in front of the Twitter field */
+.input-group-text,
+.input-group-addon {
+  background: var(--page);
+  border-color: var(--field-border);
+  color: var(--muted);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.input-group > .form-control {
+  display: table-cell; /* Bootstrap 3 */
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.input-group > .input-group-prepend + .form-control {
+  display: block; /* Bootstrap 4 */
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.form-check-inline {
+  margin-right: 1.25rem;
+}
+.checkbox-inline,
+.input-group .radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 1.25rem 0 0;
+  padding: 0;
+}
+.checkbox-inline input[type="checkbox"],
+.input-group .radio input[type="radio"] {
+  position: static;
+  margin: 0;
+}
+.input-group.form-group[role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Buttons ------------------------------------------------------------------ */
+
+.btn,
+.no-framework input[type="button"],
+.no-framework input[type="submit"] {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn[disabled],
+.btn:disabled,
+.no-framework input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Main action: filled blue */
+.btn-primary,
+.no-framework input[type="submit"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled),
+.no-framework input[type="submit"]:hover {
+  background-color: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+
+/* "Add": outlined blue. Bootstrap 3 pages use btn-primary for it, so the id
+   wins here and both versions look the same. */
+.btn-outline-primary,
+#btnAdd,
+#btnAdd_1,
+#btnAdd_2 {
+  background-color: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-outline-primary:hover:not(:disabled),
+#btnAdd:hover:not(:disabled),
+#btnAdd_1:hover:not(:disabled),
+#btnAdd_2:hover:not(:disabled) {
+  background-color: var(--accent-tint);
+  color: var(--accent-dark);
+}
+
+/* "Remove": outlined red */
+.btn-danger,
+.btn-outline-danger,
+#btnDel,
+#btnDel_1,
+#btnDel_2 {
+  background-color: var(--surface);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn-danger:hover:not(:disabled),
+.btn-outline-danger:hover:not(:disabled),
+#btnDel:hover:not(:disabled),
+#btnDel_1:hover:not(:disabled),
+#btnDel_2:hover:not(:disabled) {
+  background-color: #fbeceb;
+  color: #8a1f18;
+}
+
+/* Add / remove button rows sit at the right, under the sections */
+.text-right,
+#addDelButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+#sign-up_area p:has(> #btnAdd) {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+/* Credits ------------------------------------------------------------------ */
+
+#attribution {
+  color: var(--muted);
+  font-size: 0.875rem;
+  padding: 1.5rem 0 0;
+  margin: 2.5rem 0 0;
+  border-top: 1px solid var(--line);
+}
+#attribution ul {
+  padding-left: 1.1rem;
+  margin: 0.5rem 0 0;
+}
+
+/* Page without a CSS framework (jQuery/dynamic-form.html) ------------------- */
+
+.no-framework #wrapper > p,
+.no-framework #wrapper > ul {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.no-framework fieldset {
+  border: 0;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  min-width: 0;
+}
+.no-framework .clonedInput fieldset:last-child {
+  margin-bottom: 0.5rem;
+}
+/* Beats "#sign-up_area > fieldset { margin: 0 }" above, which is for the
+   Bootstrap pages' single outer fieldset. */
+.no-framework #sign-up_area > fieldset {
+  margin-bottom: 1.25rem;
+}
+.no-framework .entrylist legend {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.375rem;
+}
+.no-framework .entrylist ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+}
+.no-framework .entrylist label,
+.no-framework fieldset.check label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+}
+
+/* Small screens ------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+  .well {
+    margin-top: 2rem;
+  }
+  .well h2 {
+    font-size: 1.75rem;
+  }
+  #sign-up_area {
+    padding: 1.25rem 1rem 1rem;
+    border-radius: 10px;
+  }
+  .clonedInput,
+  .clonedInput_1,
+  .clonedInput_2 {
+    padding-left: 0.875rem;
+  }
+}

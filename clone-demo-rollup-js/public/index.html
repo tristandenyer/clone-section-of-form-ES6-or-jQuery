@@ -1,21 +1,21 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head lang='en'>
 	<meta charset='utf-8'>
 	<meta name='viewport' content='width=device-width'>
 	<title>rollup-starter-app</title>
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
 </head>
 	<body>
 		<div class="container">
 			<form action="#" method="post" id="sign-up_area">
 			<legend>Demo form using Rollup.js + Bootstrap 4</legend>
 			<div id="entry1" class="clonedInput">
-				<h2 id="reference" name="reference" class="heading-reference">
+				<h2 id="reference" class="heading-reference">
 				Entry #1
 				</h2>
 				<fieldset>
-				<label class="label_ttl control-label" htmlFor="title">
+				<label class="label_ttl control-label" for="title">
 					Title:
 				</label>
 				<div class="form-group">
@@ -38,7 +38,7 @@
 	
 				<!-- Text input -->
 				<div class="form-group">
-					<label class="label_fn control-label" htmlFor="first_name">
+					<label class="label_fn control-label" for="first_name">
 					First name:
 					</label>
 					<input
@@ -54,7 +54,7 @@
 	
 				<!-- Text input -->
 				<div class="form-group">
-					<label class="label_ln control-label" htmlFor="last_name">
+					<label class="label_ln control-label" for="last_name">
 					Last name:
 					</label>
 					<input
@@ -67,7 +67,7 @@
 				</div>
 	
 				<!-- Prepended text -->
-				<label class="label_twt" htmlFor="twitter_handle">
+				<label class="label_twt" for="twitter_handle">
 					Twitter handle:
 				</label>
 				<div class="input-group mb-3">
@@ -87,7 +87,7 @@
 				<div class="form-group">
 					<label
 					class="label_email control-label"
-					htmlFor="email_address"
+					for="email_address"
 					>
 					Email:
 					</label>
@@ -104,7 +104,7 @@
 				<div class="mb-3">
 					<label
 					class="label_checkboxitem control-label"
-					htmlFor="checkboxitem"
+					for="checkboxitem"
 					>
 					What flavors?
 					</label>
@@ -118,7 +118,7 @@
 					/>
 					<label
 						class="form-check-label checkboxitem-0"
-						htmlFor="checkboxitem-0"
+						for="checkboxitem-0"
 					>
 						Apple
 					</label>
@@ -133,7 +133,7 @@
 					/>
 					<label
 						class="form-check-label checkboxitem-1"
-						htmlFor="checkboxitem-1"
+						for="checkboxitem-1"
 					>
 						Berry
 					</label>
@@ -148,7 +148,7 @@
 					/>
 					<label
 						class="form-check-label checkboxitem-2"
-						htmlFor="checkboxitem-2"
+						for="checkboxitem-2"
 					>
 						Peach
 					</label>
@@ -157,7 +157,7 @@
 	
 				<!-- Multiple Radios -->
 				<div class="mb-3">
-					<label class="control-label" htmlFor="radioitem">
+					<label class="control-label" for="radioitem">
 					Do you skate?
 					</label>
 					<div class="form-check form-check-inline">
@@ -170,7 +170,7 @@
 					/>
 					<label
 						class="form-check-label label_radio"
-						htmlFor="radioitem-0"
+						for="radioitem-0"
 					>
 						Yes
 					</label>
@@ -185,7 +185,7 @@
 					/>
 					<label
 						class="form-check-label label_radio"
-						htmlFor="radioitem-1"
+						for="radioitem-1"
 					>
 						No
 					</label>
@@ -215,7 +215,7 @@
 					</button>
 				</div>
 				<!-- Textarea -->
-				<label class="control-label" htmlFor="notes">
+				<label class="control-label" for="notes">
 					Notes:
 				</label>
 				<textarea id="notes" name="notes" class="form-control">
@@ -230,7 +230,7 @@
 					id="inlineCheckbox1"
 					value="option1"
 					/>
-					<label class="form-check-label" htmlFor="inlineCheckbox1">
+					<label class="form-check-label" for="inlineCheckbox1">
 					Yes, I accept the terms of service.
 					</label>
 				</div>

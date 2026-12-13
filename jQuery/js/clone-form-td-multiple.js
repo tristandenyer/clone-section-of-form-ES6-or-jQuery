@@ -1,9 +1,8 @@
 /*
 Author: Tristan Denyer (based on Charlie Griefer's original clone code, and some great help from Dan - see his comments in blog post)
-Plugin repo: https://github.com/tristandenyer/Clone-section-of-form-using-jQuery
-Demo at http://tristandenyer.com/using-jquery-to-duplicate-a-section-of-a-form-maintaining-accessibility/
-Ver: 0.9.4.3
-Last updated: Mar 22, 2015
+GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/jQuery
+Ver: 0.9.6.0
+Last updated: Dec 13, 2026
 
 The MIT License (MIT)
 
@@ -27,120 +26,167 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
+/*
+  How it works
+  ------------
+  Each group (emails, phone numbers) is set up with cloneGroup() at the bottom of
+  this file. Every new section is copied from the group's first section, never
+  from the last one. Inside the copy, every `id`, label `for`, `name`,
+  `aria-describedby`, `aria-labelledby` and `aria-controls` gets the prefix
+  "ID<number>_". Example: in the second email section, id="email_address"
+  becomes id="ID2_email_address". You do not need to list your fields here.
+
+  Works with jQuery 3.x and 4.x.
+*/
 $(function () {
-    $('#btnAdd_1').click(function () {
-        var num     = $('.clonedInput_1').length, // Checks to see how many "duplicatable" input fields we currently have
-            newNum  = new Number(num + 1),      // The numeric ID of the new input field being added, increasing by 1 each time
-            newElem = $('#entry' + num).clone().attr('id', 'entry' + newNum).fadeIn('slow'); // create the new element via clone(), and manipulate it's ID using newNum value
-    
-    /*  This is where we manipulate the name/id values of the input inside the new, cloned element
-        Below are examples of what forms elements you can clone, but not the only ones.
-        There are 2 basic structures below: one for an H2, and one for form elements.
-        To make more, you can copy the one for form elements and simply update the classes for its label and input.
-        Keep in mind that the .val() method is what clears the element when it gets cloned. Radio and checkboxes need .val([]) instead of .val('').
-    */
-        // Label for email field
-        newElem.find('.label_email').attr('id', 'ID' + newNum + '_reference').attr('name', 'ID' + newNum + '_reference').html('Email #' + newNum);
+  var LIMIT_LABEL = "You've reached the limit";
+  var ID_REFERENCE_ATTRIBUTES = ["aria-describedby", "aria-labelledby", "aria-controls"];
+  // Input types whose `value` is set by the page author and must not be cleared.
+  var KEEP_VALUE_TYPES = ["checkbox", "radio", "hidden", "button", "submit", "reset", "image"];
 
-        // Email input - text
-        newElem.find('.label_email').attr('for', 'ID' + newNum + '_email_address');
-        newElem.find('.input_email').attr('id', 'ID' + newNum + '_email_address').attr('name', 'ID' + newNum + '_email_address').val('');
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var speed = reduceMotion ? 0 : "slow";
 
-    // Insert the new element after the last "duplicatable" input field
-        $('#entry' + num).after(newElem);
-        $('#ID' + newNum + '_title').focus();
+  // <button> shows its text; <input type="button"> shows its value.
+  function getButtonLabel($button) {
+    return $button.is("input") ? $button.val() : $button.text();
+  }
+  function setButtonLabel($button, text) {
+    if ($button.is("input")) {
+      $button.val(text);
+    } else {
+      $button.text(text);
+    }
+  }
 
-    // Enable the "remove" button. This only shows once you have a duplicated section.
-        $('#btnDel_1').attr('disabled', false);
+  function renumberSection($section, newNum) {
+    var prefix = "ID" + newNum + "_";
+    $section.find("[id]").each(function () {
+      this.id = prefix + this.id;
+    });
+    $section.find("label[for]").each(function () {
+      this.htmlFor = prefix + this.htmlFor;
+    });
+    $.each(ID_REFERENCE_ATTRIBUTES, function (_, attr) {
+      $section.find("[" + attr + "]").each(function () {
+        var ids = String($(this).attr(attr)).trim().split(/\s+/);
+        $(this).attr(attr, $.map(ids, function (id) { return prefix + id; }).join(" "));
+      });
+    });
+    $section.find("input[name], select[name], textarea[name], button[name]").each(function () {
+      this.name = prefix + this.name;
+    });
+  }
 
-    // Right now you can only add 4 sections, for a total of 5. Change '5' below to the max number of sections you want to allow.
-        // This first if statement is for forms using input type="button" (see older demo). Delete if using button element.
-        if (newNum == 5)
-        $('#btnAdd_1').attr('disabled', true).prop('value', "You've reached the limit"); // value here updates the text in the 'add' button when the limit is reached
-        // This second if statement is for forms using the new button tag (see Bootstrap demo). Delete if using input type="button" element.
-        if (newNum == 5)
-        $('#btnAdd_1').attr('disabled', true).text("You've reached the limit"); // value here updates the text in the 'add' button when the limit is reached 
+  function clearSection($section) {
+    $section.find("input").each(function () {
+      var type = (this.type || "").toLowerCase();
+      if (type === "checkbox" || type === "radio") {
+        this.checked = false;
+      } else if ($.inArray(type, KEEP_VALUE_TYPES) === -1) {
+        this.value = "";
+      }
+    });
+    $section.find("textarea").val("");
+    $section.find("select").each(function () {
+      var hasDefault = false;
+      $.each(this.options, function (_, option) {
+        option.selected = option.defaultSelected;
+        if (option.defaultSelected) hasDefault = true;
+      });
+      if (!hasDefault) this.selectedIndex = this.multiple ? -1 : 0;
+    });
+  }
+
+  /*
+    options:
+      sectionClass   class on every section of the group, e.g. "clonedInput_1"
+      sectionPrefix  section id without the number, e.g. "entry" for #entry1
+      addButton      selector for the "add" button
+      delButton      selector for the "remove" button
+      max            the most sections allowed, counting the first one
+      labelSelector  (optional) element in each section whose text shows the number
+      labelText      (optional) text before the number, e.g. "Email #"
+      removeMessage  text of the confirmation question
+  */
+  function cloneGroup(options) {
+    var $btnAdd = $(options.addButton);
+    var $btnDel = $(options.delButton);
+    var $firstSection = $("#" + options.sectionPrefix + "1");
+    if (!$btnAdd.length || !$btnDel.length || !$firstSection.length) return;
+
+    var addLabel = getButtonLabel($btnAdd);
+
+    function countSections() {
+      return $("." + options.sectionClass).length;
+    }
+
+    function updateButtons(num) {
+      $btnDel.prop("disabled", num <= 1);
+      if (num >= options.max) {
+        $btnAdd.prop("disabled", true);
+        setButtonLabel($btnAdd, LIMIT_LABEL);
+      } else {
+        $btnAdd.prop("disabled", false);
+        setButtonLabel($btnAdd, addLabel);
+      }
+    }
+
+    $btnAdd.on("click", function () {
+      var num = countSections();
+      if (num >= options.max) return;
+      var newNum = num + 1;
+      var $newSection = $firstSection.clone().attr("id", options.sectionPrefix + newNum);
+
+      renumberSection($newSection, newNum);
+      clearSection($newSection);
+      if (options.labelSelector) {
+        $newSection.find(options.labelSelector).text(options.labelText + newNum + ":");
+      }
+
+      $newSection.hide();
+      $("#" + options.sectionPrefix + num).after($newSection);
+      $newSection.fadeIn(speed);
+      updateButtons(newNum);
+      $newSection.find("input:not([type=hidden]), select, textarea").not(":disabled").first().trigger("focus");
     });
 
-    $('#btnDel_1').click(function () {
-    // Confirmation dialog box. Works on all desktop browsers and iPhone.
-        if (confirm("Are you sure you wish to remove this email? This cannot be undone."))
-            {
-                var num = $('.clonedInput_1').length;
-                // how many "duplicatable" input fields we currently have
-                $('#entry' + num).slideUp('slow', function () {$(this).remove();
-                // if only one element remains, disable the "remove" button
-                    if (num -1 === 1)
-                $('#btnDel_1').attr('disabled', true);
-                // enable the "add" button. IMPORTANT: only for forms using input type="button" (see older demo). DELETE if using button element.
-                $('#btnAdd_1').attr('disabled', false).prop('value', "Add email");
-                // enable the "add" button. IMPORTANT: only for forms using the new button tag (see Bootstrap demo). DELETE if using input type="button" element.
-                $('#btnAdd_1').attr('disabled', false).text("Add email");});
-            }
-        return false; // Removes the last section you added
-    });
-    // Enable the "add" button
-    $('#btnAdd_1').attr('disabled', false);
-    // Disable the "remove" button
-    $('#btnDel_1').attr('disabled', true);
-
-
-
-
-
-    $('#btnAdd_2').click(function () {
-        var num     = $('.clonedInput_2').length, // Checks to see how many "duplicatable" input fields we currently have
-            newNum  = new Number(num + 1),      // The numeric ID of the new input field being added, increasing by 1 each time
-            newElem = $('#phone' + num).clone().attr('id', 'phone' + newNum).fadeIn('slow'); // create the new element via clone(), and manipulate it's ID using newNum value
-    
-    /*  This is where we manipulate the name/id values of the input inside the new, cloned element
-        Below are examples of what forms elements you can clone, but not the only ones.
-        There are 2 basic structures below: one for an H2, and one for form elements.
-        To make more, you can copy the one for form elements and simply update the classes for its label and input.
-        Keep in mind that the .val() method is what clears the element when it gets cloned. Radio and checkboxes need .val([]) instead of .val('').
-    */
-        // H2 - section
-        newElem.find('.label_phone').attr('id', 'ID' + newNum + '_reference').attr('name', 'ID' + newNum + '_reference').html('Phone #' + newNum);
-
-        // Phone - text
-        newElem.find('.label_phone').attr('for', 'ID' + newNum + '_phone_number');
-        newElem.find('.input_phone').attr('id', 'ID' + newNum + '_phone_number').attr('name', 'ID' + newNum + '_phone_number').val('');
-
-    // Insert the new element after the last "duplicatable" input field
-        $('#phone' + num).after(newElem);
-        $('#ID' + newNum + '_title').focus();
-
-    // Enable the "remove" button. This only shows once you have a duplicated section.
-        $('#btnDel_2').attr('disabled', false);
-
-    // Right now you can only add 4 sections, for a total of 5. Change '5' below to the max number of sections you want to allow.
-        // This first if statement is for forms using input type="button" (see older demo). DELETE if using button element.
-        if (newNum == 5)
-        $('#btnAdd_2').attr('disabled', true).prop('value', "You've reached the limit"); // value here updates the text in the 'add' button when the limit is reached
-        // This second if statement is for forms using the new button tag (see Bootstrap demo). DELETE if using input type="button" element.
-        if (newNum == 5)
-        $('#btnAdd_2').attr('disabled', true).text("You've reached the limit"); // value here updates the text in the 'add' button when the limit is reached 
+    $btnDel.on("click", function () {
+      var num = countSections();
+      if (num <= 1) return false;
+      if (confirm(options.removeMessage)) {
+        $("#" + options.sectionPrefix + num).slideUp(speed, function () {
+          $(this).remove();
+          updateButtons(num - 1);
+          // The remove button may now be disabled, so move focus somewhere usable.
+          ($btnDel.prop("disabled") ? $btnAdd : $btnDel).trigger("focus");
+        });
+      }
+      return false;
     });
 
-    $('#btnDel_2').click(function () {
-    // Confirmation dialog box. Works on all desktop browsers and iPhone.
-        if (confirm("Are you sure you wish to remove this phone number? This cannot be undone."))
-            {
-                var num = $('.clonedInput_2').length;
-                // how many "duplicatable" input fields we currently have
-                $('#phone' + num).slideUp('slow', function () {$(this).remove();
-                // if only one element remains, disable the "remove" button
-                    if (num -1 === 1)
-                $('#btnDel_2').attr('disabled', true);
-                // enable the "add" button. IMPORTANT: only for forms using input type="button" (see older demo). DELETE if using button element.
-                $('#btnAdd_2').attr('disabled', false).prop('value', "Add phone");
-                // enable the "add" button. IMPORTANT: only for forms using the new button tag (see Bootstrap demo). DELETE if using input type="button" element.
-                $('#btnAdd_2').attr('disabled', false).text("Add phone");});
-            }
-        return false; // Removes the last section you added
-    });
-    // Enable the "add" button
-    $('#btnAdd_2').attr('disabled', false);
-    // Disable the "remove" button
-    $('#btnDel_2').attr('disabled', true);
+    updateButtons(countSections());
+  }
+
+  cloneGroup({
+    sectionClass: "clonedInput_1",
+    sectionPrefix: "entry",
+    addButton: "#btnAdd_1",
+    delButton: "#btnDel_1",
+    max: 5,
+    labelSelector: ".label_email",
+    labelText: "Email #",
+    removeMessage: "Are you sure you wish to remove this email? This cannot be undone."
+  });
+
+  cloneGroup({
+    sectionClass: "clonedInput_2",
+    sectionPrefix: "phone",
+    addButton: "#btnAdd_2",
+    delButton: "#btnDel_2",
+    max: 5,
+    labelSelector: ".label_phone",
+    labelText: "Phone #",
+    removeMessage: "Are you sure you wish to remove this phone number? This cannot be undone."
+  });
 });

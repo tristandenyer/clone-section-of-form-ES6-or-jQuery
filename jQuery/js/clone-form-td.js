@@ -1,9 +1,8 @@
 /*
 Author: Tristan Denyer (based on Charlie Griefer's original clone code, and some great help from Dan - see his comments in blog post)
-GitHub repo: https://github.com/tristandenyer/Clone-section-of-form-using-jQuery
-Demo: https://tristandenyer.github.io/Clone-section-of-form-using-jQuery/ES6-JavaScript/
-Ver: 0.9.5.0
-Last updated: Oct 23, 2015
+GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/jQuery
+Ver: 0.9.6.0
+Last updated: Dec 13, 2026
 
 The MIT License (MIT)
 
@@ -27,153 +26,135 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
-$(function() {
-  $("#btnAdd").click(function() {
-    var num = $(".clonedInput").length, // Checks to see how many "duplicatable" input fields we currently have
-      newNum = new Number(num + 1), // The numeric ID of the new input field being added, increasing by 1 each time
-      newElem = $("#entry" + num)
-        .clone()
-        .attr("id", "entry" + newNum)
-        .fadeIn("slow"); // create the new element via clone(), and manipulate it's ID using newNum value
-    /*  This is where we manipulate the name/id values of the input inside the new, cloned element
-        Below are examples of what forms elements you can clone, but not the only ones.
-        There are 2 basic structures below: one for an H2, and one for form elements.
-        To make more, you can copy the one for form elements and simply update the classes for its label and input.
-        Keep in mind that the .val() method is what clears the element when it gets cloned. Radio and checkboxes need .val([]) instead of .val('').
-    */
-    // H2 - section
-    newElem
-      .find(".heading-reference")
-      .attr("id", "ID" + newNum + "_reference")
-      .attr("name", "ID" + newNum + "_reference")
-      .html("Entry #" + newNum);
+/*
+  How it works
+  ------------
+  Every new section is copied from the first one (#entry1), never from the last
+  section, so a mistake in one copy is not passed on. Inside the copy, every
+  `id`, label `for`, `name`, `aria-describedby`, `aria-labelledby` and
+  `aria-controls` gets the prefix "ID<number>_". Example: in section 2,
+  id="first_name" becomes id="ID2_first_name", and its <label for="first_name">
+  becomes for="ID2_first_name". You do not need to list your fields here.
 
-    // Title - select
-    newElem.find(".label_ttl").attr("for", "ID" + newNum + "_title");
-    newElem
-      .find(".select_ttl")
-      .attr("id", "ID" + newNum + "_title")
-      .attr("name", "ID" + newNum + "_title")
-      .val("");
+  All typed values, checked boxes, checked radios and chosen options are cleared.
+  An element with the class "heading-reference" gets the text "Entry #<number>".
 
-    // First name - text
-    newElem.find(".label_fn").attr("for", "ID" + newNum + "_first_name");
-    newElem
-      .find(".input_fn")
-      .attr("id", "ID" + newNum + "_first_name")
-      .attr("name", "ID" + newNum + "_first_name")
-      .val("");
+  Works with jQuery 3.x and 4.x.
+*/
+$(function () {
+  // The most sections a user can have, counting the first one.
+  var MAX_SECTIONS = 5;
+  var LIMIT_LABEL = "You've reached the limit";
+  var ID_REFERENCE_ATTRIBUTES = ["aria-describedby", "aria-labelledby", "aria-controls"];
+  // Input types whose `value` is set by the page author and must not be cleared.
+  var KEEP_VALUE_TYPES = ["checkbox", "radio", "hidden", "button", "submit", "reset", "image"];
 
-    // Last name - text
-    newElem.find(".label_ln").attr("for", "ID" + newNum + "_last_name");
-    newElem
-      .find(".input_ln")
-      .attr("id", "ID" + newNum + "_last_name")
-      .attr("name", "ID" + newNum + "_last_name")
-      .val("");
+  var $btnAdd = $("#btnAdd");
+  var $btnDel = $("#btnDel");
+  var $firstSection = $("#entry1");
+  if (!$btnAdd.length || !$btnDel.length || !$firstSection.length) return;
 
-    // Flavor - checkbox
-    // Note that each input_checkboxitem has a unique identifier "-0". This helps pair up duplicated checkboxes and labels correctly. A bit verbose, at the moment.
-    newElem
-      .find(".label_checkboxitem")
-      .attr("for", "ID" + newNum + "_checkboxitem");
-    newElem
-      .find(".input_checkboxitem-0")
-      .attr("id", "ID" + newNum + "_checkboxitem-0")
-      .attr("name", "ID" + newNum + "_checkboxitem")
-      .val([]);
-    newElem
-      .find(".input_checkboxitem-1")
-      .attr("id", "ID" + newNum + "_checkboxitem-1")
-      .attr("name", "ID" + newNum + "_checkboxitem")
-      .val([]);
-    newElem
-      .find(".input_checkboxitem-2")
-      .attr("id", "ID" + newNum + "_checkboxitem-2")
-      .attr("name", "ID" + newNum + "_checkboxitem")
-      .val([]);
-    newElem
-      .find(".input_checkboxitem-3")
-      .attr("id", "ID" + newNum + "_checkboxitem-3")
-      .attr("name", "ID" + newNum + "_checkboxitem")
-      .val([]);
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var speed = reduceMotion ? 0 : "slow";
 
-    // Flavor - checkbox labels
-    // Note that each checkboxitem has a unique identifier "-0". This helps pair up duplicated checkboxes and labels correctly. A bit verbose, at the moment.
-    newElem
-      .find(".checkboxitem-0")
-      .attr("for", "ID" + newNum + "_checkboxitem-0");
-    newElem
-      .find(".checkboxitem-1")
-      .attr("for", "ID" + newNum + "_checkboxitem-1");
-    newElem
-      .find(".checkboxitem-2")
-      .attr("for", "ID" + newNum + "_checkboxitem-2");
-    newElem
-      .find(".checkboxitem-3")
-      .attr("for", "ID" + newNum + "_checkboxitem-3");
+  // <button> shows its text; <input type="button"> shows its value.
+  function getButtonLabel($button) {
+    return $button.is("input") ? $button.val() : $button.text();
+  }
+  function setButtonLabel($button, text) {
+    if ($button.is("input")) {
+      $button.val(text);
+    } else {
+      $button.text(text);
+    }
+  }
+  var addLabel = getButtonLabel($btnAdd);
 
-    // Skate - radio
-    newElem.find(".label_radio").attr("for", "ID" + newNum + "_radioitem");
-    newElem
-      .find(".input_radio")
-      .attr("id", "ID" + newNum + "_radioitem")
-      .attr("name", "ID" + newNum + "_radioitem")
-      .val([]);
+  function countSections() {
+    return $(".clonedInput").length;
+  }
 
-    // Email - text
-    newElem.find(".label_email").attr("for", "ID" + newNum + "_email_address");
-    newElem
-      .find(".input_email")
-      .attr("id", "ID" + newNum + "_email_address")
-      .attr("name", "ID" + newNum + "_email_address")
-      .val("");
+  function renumberSection($section, newNum) {
+    var prefix = "ID" + newNum + "_";
+    $section.attr("id", "entry" + newNum);
+    $section.find("[id]").each(function () {
+      this.id = prefix + this.id;
+    });
+    $section.find("label[for]").each(function () {
+      this.htmlFor = prefix + this.htmlFor;
+    });
+    $.each(ID_REFERENCE_ATTRIBUTES, function (_, attr) {
+      $section.find("[" + attr + "]").each(function () {
+        var ids = String($(this).attr(attr)).trim().split(/\s+/);
+        $(this).attr(attr, $.map(ids, function (id) { return prefix + id; }).join(" "));
+      });
+    });
+    $section.find("input[name], select[name], textarea[name], button[name]").each(function () {
+      this.name = prefix + this.name;
+    });
+    $section.find(".heading-reference").text("Entry #" + newNum);
+  }
 
-    // Twitter handle (for Bootstrap demo) - append and text
-    newElem.find(".label_twt").attr("for", "ID" + newNum + "_twitter_handle");
-    newElem
-      .find(".input_twt")
-      .attr("id", "ID" + newNum + "_twitter_handle")
-      .attr("name", "ID" + newNum + "_twitter_handle")
-      .val("");
+  function clearSection($section) {
+    $section.find("input").each(function () {
+      var type = (this.type || "").toLowerCase();
+      if (type === "checkbox" || type === "radio") {
+        this.checked = false;
+      } else if ($.inArray(type, KEEP_VALUE_TYPES) === -1) {
+        this.value = "";
+      }
+    });
+    $section.find("textarea").val("");
+    $section.find("select").each(function () {
+      var hasDefault = false;
+      $.each(this.options, function (_, option) {
+        option.selected = option.defaultSelected;
+        if (option.defaultSelected) hasDefault = true;
+      });
+      if (!hasDefault) this.selectedIndex = this.multiple ? -1 : 0;
+    });
+  }
 
-    // Insert the new element after the last "duplicatable" input field
-    $("#entry" + num).after(newElem);
-    $("#ID" + newNum + "_title").focus();
+  function updateButtons(num) {
+    $btnDel.prop("disabled", num <= 1);
+    if (num >= MAX_SECTIONS) {
+      $btnAdd.prop("disabled", true);
+      setButtonLabel($btnAdd, LIMIT_LABEL);
+    } else {
+      $btnAdd.prop("disabled", false);
+      setButtonLabel($btnAdd, addLabel);
+    }
+  }
 
-    // Enable the "remove" button. This only shows once you have a duplicated section.
-    $("#btnDel").attr("disabled", false);
+  $btnAdd.on("click", function () {
+    var num = countSections();
+    if (num >= MAX_SECTIONS) return;
+    var newNum = num + 1;
+    var $newSection = $firstSection.clone();
 
-    // Right now you can only add 4 sections, for a total of 5. Change '5' below to the max number of sections you want to allow.
-    if (newNum == 5)
-      $("#btnAdd")
-        .attr("disabled", true)
-        .prop("value", "You've reached the limit"); // value here updates the text in the 'add' button when the limit is reached
+    renumberSection($newSection, newNum);
+    clearSection($newSection);
+
+    $newSection.hide();
+    $("#entry" + num).after($newSection);
+    $newSection.fadeIn(speed);
+    updateButtons(newNum);
+    $newSection.find("input:not([type=hidden]), select, textarea").not(":disabled").first().trigger("focus");
   });
 
-  $("#btnDel").click(function() {
-    // Confirmation dialog box. Works on all desktop browsers and iPhone.
-    if (
-      confirm(
-        "Are you sure you wish to remove this section? This cannot be undone."
-      )
-    ) {
-      var num = $(".clonedInput").length;
-      // how many "duplicatable" input fields we currently have
-      $("#entry" + num).slideUp("slow", function() {
+  $btnDel.on("click", function () {
+    var num = countSections();
+    if (num <= 1) return false;
+    if (confirm("Are you sure you wish to remove Entry #" + num + "? This cannot be undone.")) {
+      $("#entry" + num).slideUp(speed, function () {
         $(this).remove();
-        // if only one element remains, disable the "remove" button
-        if (num - 1 === 1) $("#btnDel").attr("disabled", true);
-        // enable the "add" button
-        $("#btnAdd")
-          .attr("disabled", false)
-          .prop("value", "add section");
+        updateButtons(num - 1);
+        // The remove button may now be disabled, so move focus somewhere usable.
+        ($btnDel.prop("disabled") ? $btnAdd : $btnDel).trigger("focus");
       });
     }
-    return false; // Removes the last section you added
+    return false;
   });
-  // Enable the "add" button
-  $("#btnAdd").attr("disabled", false);
-  // Disable the "remove" button
-  $("#btnDel").attr("disabled", true);
+
+  updateButtons(countSections());
 });
