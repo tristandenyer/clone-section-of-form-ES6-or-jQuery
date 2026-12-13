@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>clone-form 1.0 demo</title>
+    <link rel="stylesheet" href="../css/demo.css" />
+  </head>
+
+  <body class="no-framework">
+    <div class="O_o">
+      <a href="https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a>
+    </div>
+
+    <div id="wrapper">
+      <div class="well">
+        <h2>clone-form 1.0</h2>
+        <p>
+          Two independent groups set up with <code>data-</code> attributes only. Add, remove any item, then press
+          "Show submitted data" to see the field names the server would receive.
+        </p>
+      </div>
+
+      <form id="sign-up_area" action="#" method="post">
+        <!-- Group 1: people. The first item is the template. -->
+        <div data-clone-group data-clone-max="5" data-clone-label="person">
+          <fieldset data-clone-item class="clone-item">
+            <legend class="heading-reference">Person <span data-clone-index>1</span></legend>
+
+            <label for="first_name">First name</label>
+            <input id="first_name" name="people[0][first_name]" type="text" autocomplete="off"  aria-describedby="first_name_help" />
+            <p id="first_name_help" class="form-help">As it appears on their ID.</p>
+
+            <label for="country">Country</label>
+            <input id="country" name="people[0][country]" type="text" value="United States" />
+
+            <fieldset class="entrylist">
+              <legend>Do they skate?</legend>
+              <ul>
+                <li><label><input type="radio" id="skate_yes" name="people[0][skate]" value="yes" /> Yes</label></li>
+                <li><label><input type="radio" id="skate_no" name="people[0][skate]" value="no" checked /> No</label></li>
+              </ul>
+            </fieldset>
+
+            <div class="item-actions">
+              <button type="button" class="btn" data-clone-remove>Remove this person</button>
+            </div>
+          </fieldset>
+
+          <div class="group-actions">
+            <button type="button" class="btn" data-clone-add>Add a person</button>
+          </div>
+        </div>
+
+        <!-- Group 2: phone numbers, from a <template>. Starts empty. -->
+        <div data-clone-group data-clone-min="0" data-clone-max="3" data-clone-label="phone number">
+          <h3 class="group-title">Phone numbers</h3>
+          <template data-clone-template>
+            <div data-clone-item class="clone-item clone-item--row">
+              <label for="phone">Phone <span data-clone-index>1</span></label>
+              <div class="row">
+                <input id="phone" name="phones[0]" type="tel" />
+                <button type="button" class="btn" data-clone-remove>Remove</button>
+              </div>
+            </div>
+          </template>
+          <div class="group-actions">
+            <button type="button" class="btn" data-clone-add>Add a phone number</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="show-data">Show submitted data</button>
+        <pre id="submitted" class="submitted" aria-live="polite" hidden></pre>
+      </form>
+
+      <div id="attribution">
+        Built with <code>dist/clone-form.iife.min.js</code>. Run <code>npm run build</code> before opening this page.
+      </div>
+    </div>
+
+    <div class="O_o">
+      <a href="https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a>
+    </div>
+
+    <script src="../dist/clone-form.iife.min.js"></script>
+    <script>
+      // Demo only: show the form data instead of sending it.
+      document.getElementById("sign-up_area").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const out = document.getElementById("submitted");
+        out.textContent = [...new FormData(event.target)].map(([name, value]) => `${name} = ${value}`).join("\n");
+        out.hidden = false;
+      });
+    </script>
+  </body>
+</html>

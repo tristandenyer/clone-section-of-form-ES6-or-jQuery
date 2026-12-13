@@ -8,3 +8,4 @@ clone-demo-rollup-js/
 # Demo pages: formatting HTML would rewrite whitespace inside inline text.
 **/*.html
 CLAUDE.md
+dist/

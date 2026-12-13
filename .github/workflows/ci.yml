@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, format, types, unit tests (Node ${{ matrix.node }})
+    name: Lint, types, unit tests, build (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -30,6 +30,9 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
+      - run: npm run check:package
+      - run: npm run size
 
   browser-tests:
     name: Browser tests (Chrome, Firefox, WebKit)
@@ -42,7 +45,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - run: npm run test:e2e # builds dist/ first
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v7

@@ -146,7 +146,8 @@ a:focus {
    next begins. The section heading is the strongest type in the form. */
 .clonedInput,
 .clonedInput_1,
-.clonedInput_2 {
+.clonedInput_2,
+.clone-item {
   border-left: 3px solid var(--accent);
   padding: 0.25rem 0 0.25rem 1.25rem;
   margin: 0 0 1.75rem;
@@ -170,7 +171,9 @@ a:focus {
    user sees what changed. Runs when the element appears on the page. */
 .clonedInput + .clonedInput,
 .clonedInput_1 + .clonedInput_1,
-.clonedInput_2 + .clonedInput_2 {
+.clonedInput_2 + .clonedInput_2,
+.clone-item + .clone-item,
+template + .clone-item {
   animation: section-added 1.2s ease-out;
 }
 @keyframes section-added {
@@ -184,7 +187,9 @@ a:focus {
 @media (prefers-reduced-motion: reduce) {
   .clonedInput + .clonedInput,
   .clonedInput_1 + .clonedInput_1,
-  .clonedInput_2 + .clonedInput_2 {
+  .clonedInput_2 + .clonedInput_2,
+  .clone-item + .clone-item,
+  template + .clone-item {
     animation: none;
   }
 }
@@ -348,6 +353,7 @@ input[type="radio"] {
 /* "Add": outlined blue. Bootstrap 3 pages use btn-primary for it, so the id
    wins here and both versions look the same. */
 .btn-outline-primary,
+[data-clone-add],
 #btnAdd,
 #btnAdd_1,
 #btnAdd_2 {
@@ -356,6 +362,7 @@ input[type="radio"] {
   color: var(--accent);
 }
 .btn-outline-primary:hover:not(:disabled),
+[data-clone-add]:hover:not(:disabled),
 #btnAdd:hover:not(:disabled),
 #btnAdd_1:hover:not(:disabled),
 #btnAdd_2:hover:not(:disabled) {
@@ -366,6 +373,7 @@ input[type="radio"] {
 /* "Remove": outlined red */
 .btn-danger,
 .btn-outline-danger,
+[data-clone-remove],
 #btnDel,
 #btnDel_1,
 #btnDel_2 {
@@ -375,6 +383,7 @@ input[type="radio"] {
 }
 .btn-danger:hover:not(:disabled),
 .btn-outline-danger:hover:not(:disabled),
+[data-clone-remove]:hover:not(:disabled),
 #btnDel:hover:not(:disabled),
 #btnDel_1:hover:not(:disabled),
 #btnDel_2:hover:not(:disabled) {
@@ -452,6 +461,62 @@ input[type="radio"] {
   align-items: center;
   gap: 0.4rem;
   font-weight: 400;
+}
+
+/* clone-form 1.0 demo (demo/index.html) ---------------------------------- */
+
+/* Beats ".no-framework fieldset { border: 0 }" for items that are fieldsets. */
+.no-framework fieldset.clone-item {
+  border-left: 3px solid var(--accent);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  margin-bottom: 1.75rem;
+}
+.clone-item > legend.heading-reference {
+  float: none;
+  width: auto;
+}
+.no-framework .clone-item input[type="text"],
+.no-framework .clone-item input[type="tel"] {
+  margin-bottom: 1rem;
+}
+.no-framework .clone-item .form-help {
+  margin: -0.75rem 0 1rem;
+}
+.item-actions,
+.group-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1.5rem;
+}
+.item-actions {
+  margin: 0;
+}
+.group-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0.5rem 0 1rem;
+}
+.clone-item--row {
+  margin-bottom: 1rem;
+}
+.clone-item--row .row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.no-framework .clone-item--row .row input {
+  margin-bottom: 0;
+}
+.submitted {
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  background: var(--page);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+}
+code {
+  font-size: 0.9em;
 }
 
 /* Small screens ------------------------------------------------------------ */

@@ -17,5 +17,8 @@
     "rollup",
     "rollupjs",
     "bootstrap"
-  ]
+  ],
+  "publishConfig": {
+    "tag": "legacy"
+  }
 }

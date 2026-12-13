@@ -1,272 +1,282 @@
 # clone-form: let users add and remove repeated sections of a form
 
 [![npm](https://img.shields.io/npm/v/@tristandenyer/clone-form)](https://www.npmjs.com/package/@tristandenyer/clone-form)
+[![CI](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Many forms need a part that repeats: "add another person", "add another phone number". This script adds an **add** button and a **remove** button to such a form. Each new section is an empty copy of the first one, and every `id`, `name` and label in it is renumbered, so:
+Many forms have a part that repeats: "add another person", "add another phone number". clone-form adds and removes those items and renumbers every `id`, `name`, label and ARIA reference in them, so that:
 
-- each label stays connected to its own input, and screen readers read the right label;
-- the server receives each section's fields under different names.
+- every label stays connected to its own field, and screen readers read the right one;
+- the server receives each item under its own name, such as `people[1][first_name]`.
 
-Two versions do the same job:
-
-| Version                                                         | Dependencies      | Status                                         |
-| --------------------------------------------------------------- | ----------------- | ---------------------------------------------- |
-| [Plain JavaScript](ES6-JavaScript/) (`ES6-JavaScript/index.js`) | none              | Active. On npm as `@tristandenyer/clone-form`. |
-| [jQuery](jQuery/) (`jQuery/js/clone-form-td.js`)                | jQuery 3.x or 4.x | Maintenance only: bug and security fixes.      |
+It has no dependencies, is about 2 KB compressed, and is set up with `data-` attributes or one function call.
 
 ## Contents
 
-- [Demos](#demos)
-- [Install](#install)
 - [Quick start](#quick-start)
-- [How it works](#how-it-works)
-- [Field names on the server](#field-names-on-the-server)
-- [Settings](#settings)
-- [Supported fields](#supported-fields)
+- [Install](#install)
+- [Markup](#markup)
+- [How renumbering works](#how-renumbering-works)
+- [Reading the data on the server](#reading-the-data-on-the-server)
+- [JavaScript API](#javascript-api)
 - [Accessibility](#accessibility)
+- [Styling](#styling)
 - [Browser support](#browser-support)
-- [Several independent groups (jQuery)](#several-independent-groups-jquery)
-- [Known limits](#known-limits)
-- [Roadmap](#roadmap)
-- [Contributing and support](#contributing-and-support)
+- [Migrating from 0.x](#migrating-from-0x)
+- [Older versions](#older-versions)
+- [Development](#development)
 
-## Demos
+## Quick start
 
-Clone the repo and serve it with any static web server, for example:
+```html
+<form action="/people" method="post">
+  <div data-clone-group data-clone-max="5" data-clone-label="person">
+    <fieldset data-clone-item>
+      <legend>Person <span data-clone-index>1</span></legend>
 
-```sh
-git clone https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery.git
-cd clone-section-of-form-ES6-or-jQuery
-python3 -m http.server 8080
+      <label for="first_name">First name</label>
+      <input id="first_name" name="people[0][first_name]" />
+
+      <button type="button" data-clone-remove>Remove this person</button>
+    </fieldset>
+
+    <button type="button" data-clone-add>Add a person</button>
+  </div>
+
+  <button type="submit">Save</button>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/@tristandenyer/clone-form@1/dist/clone-form.iife.min.js"></script>
 ```
 
-Then open:
+No other code is needed. The script sets up every `[data-clone-group]` on the page when it loads.
 
-| Page                                                                                                     | Shows                                                       |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [`ES6-JavaScript/demo.html`](ES6-JavaScript/demo.html)                                                   | Plain JavaScript, Bootstrap 4.6 CSS                         |
-| [`jQuery/dynamic-form.html`](jQuery/dynamic-form.html)                                                   | jQuery, no CSS framework                                    |
-| [`jQuery/dynamic-form-bootstrap-4-0.html`](jQuery/dynamic-form-bootstrap-4-0.html)                       | jQuery, Bootstrap 4.6 CSS                                   |
-| [`jQuery/dynamic-form-bootstrap-3-0.html`](jQuery/dynamic-form-bootstrap-3-0.html)                       | jQuery, Bootstrap 3.4 CSS                                   |
-| [`jQuery/dynamic-form-bootstrap-4-0-multiple.html`](jQuery/dynamic-form-bootstrap-4-0-multiple.html)     | jQuery, two groups that repeat independently (email, phone) |
-| [`jQuery/dynamic-form-bootstrap-3-3-4-multiple.html`](jQuery/dynamic-form-bootstrap-3-3-4-multiple.html) | Same as above, Bootstrap 3.4 CSS                            |
-
-Opening the files directly from disk (`file://`) also works.
+To try the demo locally: `npm install`, `npm run build`, `npm run serve`, then open http://127.0.0.1:4173/demo/index.html.
 
 ## Install
 
-### Plain JavaScript, from npm
+**npm**, for projects with a bundler (Vite, webpack, esbuild and others):
 
 ```sh
 npm install @tristandenyer/clone-form
 ```
 
 ```js
-// Runs once on import and connects to the markup described below.
-import "@tristandenyer/clone-form";
+import { autoInit } from "@tristandenyer/clone-form";
+
+autoInit(); // sets up every [data-clone-group] on the page
 ```
 
-The package has no exports. Importing it is enough.
+Importing the package does nothing by itself, so it is safe to import anywhere. Type definitions are included.
 
-### Plain JavaScript, with a `<script>` tag
-
-Copy `ES6-JavaScript/index.js` into your project and load it at the end of `<body>`:
+**`<script>` tag**, no build step:
 
 ```html
-<script src="/js/clone-form.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tristandenyer/clone-form@1/dist/clone-form.iife.min.js"></script>
 ```
 
-### jQuery
+This sets up every group when the page loads and adds `window.CloneForm` (`CloneForm.cloneGroup`, `CloneForm.autoInit`). For production, pin an exact version (for example `@1.0.0`) and add an `integrity` hash, or host the file yourself.
 
-Copy `jQuery/js/clone-form-td.js` into your project and load it after jQuery:
+## Markup
+
+| Attribute                       | Put it on                                    | What it does                                                                                                     |
+| ------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `data-clone-group`              | The element that holds the items and buttons | One repeating group. A page can have any number.                                                                 |
+| `data-clone-item`               | Each repeated item                           | One item. Without a `<template>`, the first item is the template for new items, as it was when the page loaded.  |
+| `data-clone-add`                | A button inside the group                    | Adds an item at the end. Disabled at the maximum.                                                                |
+| `data-clone-remove`             | A button inside an item                      | Removes that item, wherever it is. Disabled at the minimum.                                                      |
+| `data-clone-index`              | Any element inside an item                   | Its text becomes the item's number: 1, 2, 3…                                                                     |
+| `template[data-clone-template]` | Optional, inside the group                   | The template for new items. Use it to start with zero items, or when new items should differ from the first one. |
+| `data-clone-min`                | The group                                    | Fewest items. Default `1`. The group is filled up to this number when the page loads.                            |
+| `data-clone-max`                | The group                                    | Most items. Default: no limit.                                                                                   |
+| `data-clone-label`              | The group                                    | What one item is called in screen reader announcements, such as `person`. Default `item`.                        |
+
+The script stops add and remove buttons from submitting the form. Give them `type="button"` anyway, so they also don't submit the form if the script fails to load.
+
+Starting with no items, from a `<template>`:
 
 ```html
-<script
-  src="https://code.jquery.com/jquery-4.1.0.min.js"
-  integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2"
-  crossorigin="anonymous"
-></script>
-<script src="/js/clone-form-td.js"></script>
-```
-
-## Quick start
-
-Both versions look for the same markup:
-
-```html
-<form action="/people" method="post">
-  <!-- The section to repeat. Must have id="entry1" and class="clonedInput". -->
-  <div id="entry1" class="clonedInput">
-    <h2 class="heading-reference">Entry #1</h2>
-
-    <label for="first_name">First name</label>
-    <input id="first_name" name="first_name" type="text" aria-describedby="first_name_help" />
-    <p id="first_name_help">As it appears on your ID.</p>
-
-    <div role="group" aria-labelledby="skate_label">
-      <p id="skate_label">Do you skate?</p>
-      <input type="radio" id="skate_yes" name="skate" value="yes" />
-      <label for="skate_yes">Yes</label>
-      <input type="radio" id="skate_no" name="skate" value="no" />
-      <label for="skate_no">No</label>
+<div data-clone-group data-clone-min="0" data-clone-max="3" data-clone-label="phone number">
+  <template data-clone-template>
+    <div data-clone-item>
+      <label for="phone">Phone <span data-clone-index>1</span></label>
+      <input id="phone" name="phones[0]" type="tel" />
+      <button type="button" data-clone-remove>Remove</button>
     </div>
-  </div>
-
-  <button type="button" id="btnAdd">Add person</button>
-  <button type="button" id="btnDel">Remove last person</button>
-
-  <button type="submit">Save</button>
-</form>
+  </template>
+  <button type="button" data-clone-add>Add a phone number</button>
+</div>
 ```
 
-| Element               | Required | Purpose                                                |
-| --------------------- | -------- | ------------------------------------------------------ |
-| `#entry1.clonedInput` | yes      | The section that gets copied. Put any fields inside.   |
-| `#btnAdd`             | yes      | Adds a section. `<button>` or `<input type="button">`. |
-| `#btnDel`             | yes      | Removes the last section, after a confirmation prompt. |
-| `.heading-reference`  | no       | Its text becomes "Entry #2", "Entry #3"… in each copy. |
+New items are inserted after the last item, or where the `<template>` is when the group is empty.
 
-If any required element is missing, the script does nothing and throws no error.
+Items that the server already rendered (for example after a validation error) are renumbered on page load, as long as they have the same structure as the template.
 
-## How it works
+Nested groups (a group inside an item of another group) are not supported yet.
 
-When the user clicks **add**:
+## How renumbering works
 
-1. The script copies `#entry1`. It always copies the first section, never the last, so a mistake in one copy is never passed on.
-2. The copy gets the id `entry<number>`.
-3. Inside the copy, these attributes get the prefix `ID<number>_`:
-   `id`, label `for`, `name`, `aria-describedby`, `aria-labelledby`, `aria-controls`.
-4. Typed text is cleared, checkboxes and radios are unchecked, and each `<select>` goes back to its default option. The `value` of checkboxes and radios is kept.
-5. The copy is inserted after the last section, and keyboard focus moves to its first field.
-6. At the limit, **add** is disabled and its text changes to "You've reached the limit".
+After every add and remove, each item is renumbered from the template. For item number _n_:
 
-When the user clicks **remove**, the script asks for confirmation, removes the last section, and moves focus to a button that is still enabled.
+| In the template                                                           | Item 1                  | Item 2                  | Item 3                  |
+| ------------------------------------------------------------------------- | ----------------------- | ----------------------- | ----------------------- |
+| `id="first_name"`                                                         | `first_name`            | `first_name-2`          | `first_name-3`          |
+| `for`, `list`, `aria-describedby`, `aria-labelledby`, other id references | follow the `id`         | follow the `id`         | follow the `id`         |
+| `name="people[0][first_name]"` (has an index)                             | `people[0][first_name]` | `people[1][first_name]` | `people[2][first_name]` |
+| `name="email"` (no index)                                                 | `email`                 | `email-2`               | `email-3`               |
+| `<span data-clone-index>`                                                 | `1`                     | `2`                     | `3`                     |
 
-Example: in section 2, `<input id="first_name" name="first_name">` becomes `<input id="ID2_first_name" name="ID2_first_name">`, and its `<label for="first_name">` becomes `<label for="ID2_first_name">`.
+- Only the first `[number]` in a name changes, so `people[0][phones][0]` becomes `people[1][phones][0]`.
+- References to ids **outside** the item, such as a shared help text, are left as they are.
+- When an item in the middle is removed, the items after it move up: item 3 becomes item 2, with all its names and ids, and keeps what the user typed.
+- To use different names, pass a [`rename`](#options) function.
 
-## Field names on the server
+New items start with the values written in the HTML (`value`, `checked`, `selected`), not with what the user typed into item 1. If a field has `value="United States"`, every new item starts with it.
 
-The first section keeps its original names. Section _n_ adds the prefix `ID<n>_`:
+## Reading the data on the server
 
-| Section | `name` sent to the server     |
-| ------- | ----------------------------- |
-| 1       | `first_name`, `skate`         |
-| 2       | `ID2_first_name`, `ID2_skate` |
-| 3       | `ID3_first_name`, `ID3_skate` |
+With names like `people[0][first_name]`, most servers build a list for you:
 
-To read all sections, start at 2 and stop at the first number that is missing. Example in Node.js with Express:
+| Server                                                | What you get                                                                                              |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| PHP                                                   | `$_POST['people']` is an array of arrays.                                                                 |
+| Ruby on Rails                                         | `params[:people]` is a hash with keys `"0"`, `"1"`…; use `params[:people].values`.                        |
+| Express with `express.urlencoded({ extended: true })` | `req.body.people` is an array of objects.                                                                 |
+| Django, Flask, ASP.NET Core and others                | Read the keys yourself, or use names without an index (`email`, `email-2`) and loop until one is missing. |
+
+Example with Express:
 
 ```js
-app.post("/people", express.urlencoded({ extended: false }), (req, res) => {
-  const people = [{ firstName: req.body.first_name, skate: req.body.skate }];
-  for (let n = 2; `ID${n}_first_name` in req.body; n++) {
-    people.push({
-      firstName: req.body[`ID${n}_first_name`],
-      skate: req.body[`ID${n}_skate`],
-    });
+app.post("/people", express.urlencoded({ extended: true }), (req, res) => {
+  for (const person of req.body.people ?? []) {
+    console.log(person.first_name, person.country);
   }
-  // ...
+  res.redirect("/people");
 });
 ```
 
-A group of checkboxes that share one `name` sends one value per checked box. Some servers (for example PHP) only read several values if the name ends in `[]`, such as `name="colors[]"`. The prefix is added to the front, so `colors[]` becomes `ID2_colors[]` and still works.
+## JavaScript API
 
-## Settings
+```ts
+import { cloneGroup, autoInit } from "@tristandenyer/clone-form";
 
-Settings are constants at the top of each script. To change them, edit your copy of the file.
+const element = document.querySelector("#people");
+const group = cloneGroup(element, {
+  max: 5,
+  label: "person",
+  confirmRemove: (item, index) => confirm(`Remove person ${index + 1}?`),
+});
 
-| Setting        | Default                      | Meaning                                            |
-| -------------- | ---------------------------- | -------------------------------------------------- |
-| `MAX_SECTIONS` | `5`                          | The most sections allowed, counting the first one. |
-| `LIMIT_LABEL`  | `"You've reached the limit"` | Text of the **add** button at the limit.           |
+group.add(); // adds an item; returns it, or null at the maximum
+await group.remove(0); // removes item 1; resolves to true if it was removed
+group.items; // the current items, in order
+group.destroy(); // stops listening; the items stay on the page
 
-The plain JavaScript file also has `SECTION_CLASS` (`"clonedInput"`) and `SECTION_ID_PREFIX` (`"entry"`).
+element.addEventListener("clone:add", (event) => {
+  const { item, index } = event.detail;
+  item.querySelector("input")?.setAttribute("data-new", "");
+});
+```
 
-The text of the **add** button is read from the page at start-up and restored when the user goes back under the limit.
+### Options
 
-## Supported fields
+Options override the matching `data-` attributes.
 
-- `<input>` of any text-like type: text, email, tel, url, number, date, password and others
-- checkboxes and radio buttons
-- `<select>`, single and multiple
-- `<textarea>`
-- `<input type="file">` (cleared in the copy)
+| Option          | Type                                           | Default       | Meaning                                                                                                    |
+| --------------- | ---------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `min`           | `number`                                       | `1`           | Fewest items.                                                                                              |
+| `max`           | `number`                                       | no limit      | Most items.                                                                                                |
+| `label`         | `string`                                       | `"item"`      | Name of one item in announcements.                                                                         |
+| `focus`         | `boolean`                                      | `true`        | Move keyboard focus after adding and removing.                                                             |
+| `confirmRemove` | `(item, index) => boolean \| Promise<boolean>` | none          | Asked before removing. Return `false` to keep the item. Works with a custom dialog that returns a promise. |
+| `messages`      | `{ added?, removed?, limit? }`                 | English texts | Functions that return the announcement texts, for other languages.                                         |
+| `rename`        | `(value, index, attribute) => string`          | see above     | Replaces the renumbering rule. `index` starts at 0; `attribute` is `"id"` or `"name"`.                     |
 
-Hidden inputs, buttons and their `value` are copied unchanged.
+`autoInit(root?, options?)` sets up every `[data-clone-group]` inside `root` (default: `document`) and returns the groups. Calling `cloneGroup` again on an element that is already set up returns the same group.
+
+### Events
+
+Both events bubble, so you can listen on the group, the form or `document`.
+
+| Event          | When                     | `event.detail`                                          |
+| -------------- | ------------------------ | ------------------------------------------------------- |
+| `clone:add`    | After an item is added   | `{ item, index, group }`                                |
+| `clone:remove` | After an item is removed | `{ item, index, group }`; `index` is where the item was |
+
+Items added at page load to reach `min` do not fire `clone:add`.
 
 ## Accessibility
 
-- Every label in a copy points to the input in the same copy, never to section 1.
-- References made with `aria-describedby`, `aria-labelledby` and `aria-controls` are renumbered too, so help text and group labels stay connected.
-- Focus moves to the first field of a new section, and to an enabled button after a removal.
-- The jQuery version skips its fade and slide animations when the user has turned on "reduce motion" in their system settings.
-- Group checkboxes and radios with `<fieldset>` and `<legend>`, or with `role="group"` and `aria-labelledby`, as in the quick start. The demos show both.
+- Labels, `aria-describedby`, `aria-labelledby` and the other id references are renumbered with the ids they point to, so every field keeps its label and help text.
+- After **add**, focus moves to the first field of the new item.
+- After **remove**, focus moves to the first field of the item that took its place, or of the previous item, or to the add button. Focus is only moved if it was inside the removed item or would otherwise be lost.
+- A hidden live region announces "Added person 3.", "Removed person 2." and "Maximum of 5 reached." to screen reader users. Change the texts with `messages`.
+- Add and remove buttons are real `disabled` buttons at the limits.
+- Put each item in a `<fieldset>` with a `<legend>` that contains `data-clone-index`, so screen readers say "Person 2" when entering it.
 
-The demo pages are checked with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2 A and AA.
+The demo is tested with [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2 A and AA) in Chrome, Firefox and WebKit on every change.
+
+## Styling
+
+clone-form adds no visible styles. Hooks you can use:
+
+- `[data-clone-group][data-clone-count="3"]`: the current number of items.
+- `[data-clone-add]:disabled`, `[data-clone-remove]:disabled`: buttons at the limits.
+- `[data-clone-item] + [data-clone-item]`: every item after the first. A CSS animation on this selector runs when an item is added.
+
+`demo/index.html` and `css/demo.css` show one way to style it.
 
 ## Browser support
 
-- Plain JavaScript: current versions of Chrome, Edge, Firefox and Safari. Internet Explorer is not supported.
-- jQuery: the browsers that jQuery 3.x or 4.x support.
+Browsers released since 2020: Chrome and Edge 80+, Firefox 74+, Safari 14+. Internet Explorer is not supported.
 
-## Several independent groups (jQuery)
+## Migrating from 0.x
 
-`jQuery/js/clone-form-td-multiple.js` sets up more than one repeating group on a page, each with its own buttons and limit. Each group is one call at the bottom of the file:
+| 0.x                                                     | 1.0                                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `<div id="entry1" class="clonedInput">`                 | `<div data-clone-item>` inside a `<div data-clone-group>`                          |
+| `id="btnAdd"`, `id="btnDel"`                            | `data-clone-add`, and `data-clone-remove` in each item                             |
+| `class="heading-reference"` with text "Entry #2"        | `<span data-clone-index>` inside your own heading                                  |
+| `MAX_SECTIONS` in the file                              | `data-clone-max` or the `max` option                                               |
+| Only the last section can be removed, after `confirm()` | Any item can be removed; `confirmRemove` is optional                               |
+| Names `first_name`, `ID2_first_name`, `ID3_first_name`  | `people[0][first_name]`, `people[1][first_name]`… or `first_name`, `first_name-2`… |
+| Ids `first_name`, `ID2_first_name`                      | `first_name`, `first_name-2`                                                       |
 
-```js
-cloneGroup({
-  sectionClass: "clonedInput_2", // class on every section in the group
-  sectionPrefix: "phone", // first section is #phone1
-  addButton: "#btnAdd_2",
-  delButton: "#btnDel_2",
-  max: 5,
-  labelSelector: ".label_phone", // optional: element whose text shows the number
-  labelText: "Phone #", // optional: becomes "Phone #2:"
-  removeMessage: "Are you sure you wish to remove this phone number? This cannot be undone.",
-});
-```
+Update the server code that reads the fields: the names are different.
 
-See `jQuery/dynamic-form-bootstrap-4-0-multiple.html` for the matching markup.
+## Older versions
 
-## Known limits
+- [`ES6-JavaScript/`](ES6-JavaScript/): the 0.x plain JavaScript script. Bug fixes only. `npm install @tristandenyer/clone-form@legacy`.
+- [`jQuery/`](jQuery/): the jQuery version, for jQuery 3.x and 4.x. Bug fixes only.
 
-These are planned for version 1.0 (see [Roadmap](#roadmap)):
+Each folder's README lists its demo pages. Changes are in [CHANGELOG.md](CHANGELOG.md).
 
-- Only the last section can be removed.
-- Removal uses the browser's `confirm()` dialog.
-- One group per page in the plain JavaScript version.
-- Settings require editing the file; the npm package cannot be configured.
-- Adding or removing a section is not announced to screen readers.
-
-## Roadmap
-
-Version 1.0 of the plain JavaScript version will be a configurable library: `cloneGroup(element, options)`, settings in `data-` attributes, removal of any section, array-style field names (`people[1][first_name]`), events, screen reader announcements, and TypeScript types. The full plan is in [MODERNIZATION_PLAN.md](MODERNIZATION_PLAN.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
-
-## Contributing and support
-
-Bug reports and pull requests are welcome in [GitHub Issues](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/issues).
-
-### Development
+## Development
 
 Requires Node.js 22.13 or later (`.nvmrc` pins 26).
 
 ```sh
 npm install
 npx playwright install   # first time only: downloads the test browsers
-npm run serve            # demos at http://127.0.0.1:4173/ES6-JavaScript/demo.html
+npm run build
+npm run serve            # http://127.0.0.1:4173/demo/index.html
 ```
 
-| Command             | What it does                                                                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`          | Unit tests for the plain JavaScript version (Vitest, simulated browser). About 1 second.                                               |
-| `npm run test:e2e`  | Every demo page in Chrome, Firefox and WebKit (Playwright), with an accessibility check (axe-core, WCAG 2 A and AA). About 45 seconds. |
-| `npm run lint`      | Finds code errors (ESLint).                                                                                                            |
-| `npm run format`    | Formats code and Markdown (Prettier). `npm run format:check` only reports.                                                             |
-| `npm run typecheck` | Type-checks `ES6-JavaScript/index.js` from its JSDoc comments (TypeScript).                                                            |
-| `npm run check`     | All of the above. GitHub runs the same checks on every pull request.                                                                   |
+| Command                 | What it does                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`         | Builds `dist/`: ESM, `<script>` build (plain and minified), type definitions.                                        |
+| `npm test`              | Unit tests (Vitest, simulated browser). About 2 seconds.                                                             |
+| `npm run test:e2e`      | Builds, then runs every demo page in Chrome, Firefox and WebKit (Playwright) with an accessibility check (axe-core). |
+| `npm run lint`          | Finds code errors (ESLint, typescript-eslint).                                                                       |
+| `npm run format`        | Formats code and Markdown (Prettier). `npm run format:check` only reports.                                           |
+| `npm run typecheck`     | Type-checks the library, the tests and the 0.x script (TypeScript 6.0).                                              |
+| `npm run check:package` | Checks the package's exports and types (publint, Are the Types Wrong).                                               |
+| `npm run size`          | Fails if a build grows past 3 KB compressed (size-limit).                                                            |
+| `npm run check`         | All of the above. GitHub runs the same checks on every pull request.                                                 |
 
-The `package.json` at the root is only for these tools and is never published. The npm package is `ES6-JavaScript/`.
+Releases: create a GitHub release whose tag matches `package.json` (for example `v1.0.0`). The release workflow runs every check and publishes to npm with provenance.
+
+Bug reports and pull requests are welcome in [GitHub Issues](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/issues).
 
 ## Credits
 
