@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.0 (unreleased)
+
+A new library that replaces the 0.x script. See "Migrating from 0.x" in the README: markup and field names change.
+
+### Added
+
+- Set up with `data-` attributes (`data-clone-group`, `data-clone-item`, `data-clone-add`, `data-clone-remove`, `data-clone-index`) or with `cloneGroup(element, options)`. Any number of groups per page.
+- Remove any item, not only the last one. The items after it are renumbered and keep what the user typed.
+- Array-style names: `people[0][first_name]` becomes `people[1][first_name]`, which PHP, Rails and Express read as a list.
+- Optional `<template data-clone-template>`, `min` (including 0) and `max`.
+- New items start with the default values written in the HTML.
+- Screen reader announcements in a live region; focus moves to the new item, and after a removal to the next item.
+- `clone:add` and `clone:remove` events; `confirmRemove`, `messages`, `rename` and `focus` options.
+- ESM build with no side effects, `<script>` build that sets up groups by itself, TypeScript types. About 2 KB compressed.
+- Release workflow that publishes to npm with provenance.
+
+### Changed
+
+- The repo root is now the npm package. The 0.x script in `ES6-JavaScript/` is published under the npm tag `legacy`.
+
 ## ES6 0.1.5-alpha and jQuery 0.9.6.0 (2026-12-13)
 
 ### Fixed

@@ -1,0 +1,38 @@
+# Publishes @tristandenyer/clone-form to npm when a GitHub release is published.
+#
+# One-time setup on npmjs.com: package settings → "Trusted publishing" →
+# add GitHub Actions with this repository and the workflow file "release.yml".
+# No npm token is stored in GitHub. npm adds a provenance statement that links
+# the published package to this workflow run.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # lets npm verify this workflow (trusted publishing)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Check that the release tag matches package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+      # prepublishOnly runs "npm run check" first: lint, format, types,
+      # unit and browser tests, package and size checks.
+      - run: npm publish --provenance --access public

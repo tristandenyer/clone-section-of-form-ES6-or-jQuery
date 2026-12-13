@@ -1,6 +1,6 @@
 # Modernization plan: clone-section-of-form
 
-Status: Phase 1 merged (PR #26). Phase 2 done, 2026-12-13. Before this work, the last code change was 2019-09-29.
+Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 done (PR open), 2026-12-13. Before this work, the last code change was 2019-09-29.
 
 ## 1. What the repo is today
 
@@ -105,7 +105,7 @@ Not fixed in Phase 1: `clone-demo-rollup-js/` still uses Rollup 1 and plugins th
 
 Dead links found on tristandenyer.com (all return 404): the blog post about this script, `/demos/dynamic-form-*.html`, and `/contact/`.
 
-### Phase 2 — Tooling — DONE
+### Phase 2 — Tooling — DONE (PR #27)
 
 1. Root `package.json` (private, tools only), lockfile, `.nvmrc` (Node 26; Node 22.13+ supported). No npm workspaces: the only published package is `ES6-JavaScript/`, and the Rollup demo is deleted in Phase 4.
 2. ESLint 10 flat config, Prettier 3, TypeScript 7 type-checking `ES6-JavaScript/index.js` from JSDoc comments. The jQuery scripts are linted but not type-checked (maintenance only).
@@ -114,11 +114,54 @@ Dead links found on tristandenyer.com (all return 404): the blog post about this
 
 Moved to Phase 3: tsup build (ESM + IIFE + `.d.ts`). There is no `src/` to build until the 1.0 rewrite.
 
-### Phase 3 — New library, `v1.0.0` (≈ 1–2 days)
+### Phase 3 — New library, `v1.0.0` — DONE (not released)
 
-1. Write `src/` per section 4, test first (ID rewriting, name rewriting, clearing each field type, max/min, re-numbering, focus, events).
+1. Write `src/` (TypeScript) per the design below, test first.
 2. Accessibility test: every label still points at exactly one input after add, remove, add.
-3. Publish `1.0.0` with npm provenance from GitHub Actions. `0.x` users keep working because the version number changes the major part.
+3. The repo root becomes the published package `@tristandenyer/clone-form` 1.0.0: ESM build, `<script>` build that sets up groups by itself, type definitions. `ES6-JavaScript/` stays as the 0.x script.
+4. Release workflow: publish from GitHub Actions with npm provenance when a GitHub release is created.
+
+Result: `src/index.ts` (about 2 KB compressed), 36 unit tests, 18 browser tests on `demo/index.html` in 3 browsers, release workflow. Found and fixed during testing: a new item briefly shared radio names with item 1, which unchecked item 1's radio; Safari left focus nowhere after a mouse click on Remove. Not done: nested groups.
+
+Tooling notes: TypeScript is pinned to 6.0, because TypeScript 7 (the Go rewrite) has no JavaScript API, and `typescript-eslint` needs one. Type files are built with `tsc`, JavaScript with tsup 9.
+
+#### 1.0 design
+
+Markup (no ids or classes required):
+
+| Attribute                       | On                  | Meaning                                                                                    |
+| ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------ |
+| `data-clone-group`              | container           | One repeating group. Optional `data-clone-min`, `data-clone-max`, `data-clone-label`.      |
+| `data-clone-item`               | each item           | One repeated section.                                                                      |
+| `template[data-clone-template]` | optional            | Source for new items. Without it, the first item is copied as it was when the page loaded. |
+| `data-clone-add`                | button in the group | Adds an item. Disabled at `max`.                                                           |
+| `data-clone-remove`             | button in an item   | Removes that item (any item, not only the last). Disabled at `min`.                        |
+| `data-clone-index`              | element in an item  | Its text becomes the item's number (1, 2, 3…).                                             |
+
+Renumbering, for item number _n_ (1-based), recomputed for every item after each add or remove:
+
+- `id` and attributes that point to ids inside the item (`for`, `list`, `aria-describedby`, `aria-labelledby`, `aria-controls` and the other `aria-*` id references): item 1 keeps the original; item _n_ gets `-n` added (`first_name`, `first_name-2`). References to ids outside the item are left alone.
+- `name`: if it contains an index like `[0]`, the first one becomes `[n-1]` (`people[0][first_name]` → `people[1][first_name]`). Otherwise the same `-n` rule as ids.
+- A `rename(value, index, attribute)` option replaces both rules.
+
+New items start with the page's default values (`value`, `checked` and `selected` attributes), not empty strings, so an author-set default such as a country is kept.
+
+JavaScript API:
+
+```js
+import { cloneGroup, autoInit } from "@tristandenyer/clone-form";
+const group = cloneGroup(element, { min, max, label, confirmRemove, messages, rename, focus });
+group.add();
+await group.remove(itemOrIndex);
+group.items;
+group.destroy();
+element.addEventListener("clone:add", (e) => e.detail.item); // also "clone:remove"
+autoInit(); // sets up every [data-clone-group] on the page
+```
+
+The `<script>` build calls `autoInit()` when the page loads and exposes `window.CloneForm`. Importing the ESM build has no side effects.
+
+Accessibility: focus moves to the first field of a new item; after a removal, to the next item (or the previous one, or the add button). A polite live region announces "Added person 3", "Removed person 2" and "Maximum of 5 reached".
 
 ### Phase 4 — Demos and docs (≈ ½ day)
 

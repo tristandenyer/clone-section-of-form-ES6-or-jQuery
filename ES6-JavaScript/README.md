@@ -1,15 +1,15 @@
-# @tristandenyer/clone-form
+# @tristandenyer/clone-form 0.x (legacy)
 
 [![npm](https://img.shields.io/npm/v/@tristandenyer/clone-form)](https://www.npmjs.com/package/@tristandenyer/clone-form)
 
 Let users add and remove repeated sections of a form ("add another person"), with no dependencies. Each new section is an empty copy of the first one, and every `id`, `name`, label `for` and `aria-*` reference in it is renumbered, so labels stay connected to their own inputs and the server receives each section separately.
 
-Full documentation: [project README](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#readme).
+> **This is the 0.x script.** Version 1.0 replaces it with a configurable library: any item can be removed, several groups per page, setup with `data-` attributes, TypeScript types. See the [main README](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#readme). 0.x gets bug fixes only and is published under the npm tag `legacy`.
 
 ## Install
 
 ```sh
-npm install @tristandenyer/clone-form
+npm install @tristandenyer/clone-form@legacy
 ```
 
 ```js
@@ -52,9 +52,9 @@ If any of the required elements is missing, the script does nothing.
 
 Current Chrome, Edge, Firefox and Safari. Internet Explorer is not supported.
 
-## Changes and roadmap
+## Moving to 1.0
 
-See [CHANGELOG.md](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/blob/master/CHANGELOG.md). Version 1.0 will add a configurable API (`cloneGroup(element, options)`), removal of any section, and TypeScript types.
+See "Migrating from 0.x" in the [main README](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#migrating-from-0x).
 
 ## License
 

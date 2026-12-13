@@ -1,0 +1,4 @@
+[
+  { "name": "ESM import", "path": "dist/clone-form.js", "import": "{ cloneGroup }", "limit": "3 kB" },
+  { "name": "<script> build", "path": "dist/clone-form.iife.min.js", "limit": "3 kB" }
+]

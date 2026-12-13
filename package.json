@@ -1,32 +1,85 @@
 {
-  "name": "clone-section-of-form-dev",
-  "private": true,
-  "description": "Development tooling for this repo. The published package is in ES6-JavaScript/.",
+  "name": "@tristandenyer/clone-form",
+  "version": "1.0.0",
+  "description": "Let users add and remove repeated sections of a form, with every id, name and label renumbered so it stays accessible. No dependencies.",
+  "keywords": [
+    "form",
+    "repeat",
+    "repeater",
+    "clone",
+    "duplicate",
+    "fields",
+    "dynamic form",
+    "accessibility",
+    "a11y",
+    "vanilla"
+  ],
+  "license": "MIT",
+  "author": "Tristan Denyer",
+  "homepage": "https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/issues"
+  },
   "type": "module",
-  "engines": {
-    "node": ">=22.13"
+  "sideEffects": [
+    "./dist/clone-form.iife.js",
+    "./dist/clone-form.iife.min.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/clone-form.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "module": "./dist/clone-form.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/clone-form.iife.min.js",
+  "jsdelivr": "./dist/clone-form.iife.min.js",
+  "files": [
+    "dist"
+  ],
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.13"
+    }
   },
   "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsup && tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "npm run build && playwright test",
+    "check:package": "publint && attw --pack . --profile esm-only",
+    "size": "size-limit",
     "serve": "node tests/server.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e && npm run check:package && npm run size",
+    "prepublishOnly": "npm run check"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.2",
-    "typescript": "^7.0.2",
+    "publint": "^0.3.25",
+    "size-limit": "^14.3.0",
+    "tsup": "^9.0.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   }
 }
