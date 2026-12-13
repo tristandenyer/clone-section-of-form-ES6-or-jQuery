@@ -1,6 +1,6 @@
 # Modernization plan: clone-section-of-form
 
-Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 merged (PR #28), Phase 4 merged (PR #29), Phase 5 done, 2026-12-13. Before this work, the last code change was 2019-09-29.
+Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 merged (PR #28), Phase 4 merged (PR #29), Phase 5 merged (PR #30), 1.0.0 published, launch hardening done, 2026-12-13. Before this work, the last code change was 2019-09-29.
 
 ## 1. What the repo is today
 
@@ -175,7 +175,7 @@ Accessibility: focus moves to the first field of a new item; after a removal, to
 1. `jQuery/` moved to `legacy/jquery/` and `ES6-JavaScript/` to `legacy/es6/`, with their demos, tests and docs updated. Both get bug and security fixes only.
 2. A short README stays at each old path and points to the new one, because GitHub does not redirect moved folders and older pages link to them.
 
-### Phase 6 — Release 1.0.0 — TO DO
+### Phase 6 — Release 1.0.0 — DONE (published 2026-12-13, with provenance)
 
 Decided: release as `1.0.0` (not a pre-release). Do not publish `0.1.5-alpha`: npm ranges such as `^0.1.4-alpha` never match a pre-release with a different patch number, so nobody would receive it.
 
@@ -183,6 +183,14 @@ Decided: release as `1.0.0` (not a pre-release). Do not publish `0.1.5-alpha`: n
 2. You, on GitHub: publish a release with tag `v1.0.0`. The release workflow checks the tag against `package.json`, runs every test, and publishes with provenance.
 3. Claude: confirm `latest` is `1.0.0`, the provenance badge shows on npmjs.com, a clean project can install and import it, and the jsDelivr link in the README serves the file.
 4. You (needs your npm login): `npm deprecate @tristandenyer/clone-form@"<1.0.0" "Use 1.0. Migration guide: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#migrating-from-0x"`.
+
+### Phase 7 — Launch hardening — DONE
+
+1. GitHub Actions pinned to commit hashes (Dependabot updates them); `persist-credentials: false` on checkout; the release workflow installs an exact npm version.
+2. `SECURITY.md` and GitHub private vulnerability reporting.
+3. Rulesets: `master` needs a pull request and the 3 CI checks, and cannot be force-pushed or deleted. Tags matching `v*` (which trigger an npm publish) can only be created, moved or deleted by a repo admin.
+4. Repo description, website and topics updated. Old branch `vanilla-js-version` deleted (its commits were all in `master`; last commit `6f40b73`).
+5. Still to do by you: `npm deprecate` for 0.x (needs your npm login).
 
 ## 6. Decisions made
 

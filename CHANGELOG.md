@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## Unreleased
+
+- Security: GitHub Actions pinned to commit hashes; workflows no longer keep the git token after checkout; the release workflow installs an exact npm version; `SECURITY.md` explains how to report a vulnerability privately.
+
+## 1.0.0 (2026-12-13)
 
 A new library that replaces the 0.x script. See "Migrating from 0.x" in the README: markup and field names change.
 

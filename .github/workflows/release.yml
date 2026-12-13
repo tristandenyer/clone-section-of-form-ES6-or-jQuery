@@ -18,14 +18,17 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
           cache: npm
-      # Trusted publishing needs npm 11.5.1 or later; don't rely on the version bundled with Node.
-      - run: npm install -g npm@^11.5.1
+      # Trusted publishing needs npm 11.5.1 or later; don't rely on the version
+      # bundled with Node. Pinned to an exact version; update it by hand.
+      - run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Check that the release tag matches package.json

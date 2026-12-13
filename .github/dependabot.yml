@@ -9,6 +9,8 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
 
+  # Workflows pin each action to a commit hash; Dependabot updates the hash
+  # and the version comment next to it.
   - package-ecosystem: github-actions
     directory: /
     schedule:
