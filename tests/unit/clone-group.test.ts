@@ -364,6 +364,16 @@ describe("setup", () => {
     expect(cloneGroup(element)).toBe(group);
   });
 
+  it("works on an element without the data-clone-group attribute", () => {
+    document.body.innerHTML = `<div id="people">${PERSON}<button type="button" data-clone-add>Add</button></div>`;
+    const element = document.getElementById("people")!;
+    const group = cloneGroup(element);
+    expect(group.items).toHaveLength(1);
+    element.querySelector<HTMLButtonElement>("[data-clone-add]")!.click();
+    expect(group.items).toHaveLength(2);
+    expect(element.hasAttribute("data-clone-group")).toBe(true);
+  });
+
   it("throws a clear error without an item or template", () => {
     document.body.innerHTML = "<div data-clone-group></div>";
     expect(() => cloneGroup(document.querySelector("div")!)).toThrow(/needs a \[data-clone-item\]/);

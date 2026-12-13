@@ -61,8 +61,9 @@
     "check:package": "publint && attw --pack . --profile esm-only",
     "size": "size-limit",
     "serve": "node tests/server.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e && npm run check:package && npm run size",
-    "prepublishOnly": "npm run check"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e && npm run check:links && npm run check:package && npm run size",
+    "prepublishOnly": "npm run check",
+    "check:links": "node scripts/check-demo-links.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

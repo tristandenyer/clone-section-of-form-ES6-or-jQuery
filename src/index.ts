@@ -144,6 +144,8 @@ function resetFields(root: Element): void {
 export function cloneGroup(element: HTMLElement, options: CloneGroupOptions = {}): CloneGroup {
   const existing = instances.get(element);
   if (existing) return existing;
+  // Items and buttons belong to the nearest [data-clone-group], so mark the element as one.
+  if (!element.hasAttribute("data-clone-group")) element.setAttribute("data-clone-group", "");
 
   const min = Math.max(0, numberOption(options.min, element.getAttribute("data-clone-min"), 1));
   const max = Math.max(min, numberOption(options.max, element.getAttribute("data-clone-max"), Infinity));
