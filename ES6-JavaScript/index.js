@@ -1,8 +1,7 @@
 /*
 Author: Tristan Denyer
 GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/ES6-JavaScript
-Demo: https://tristandenyer.github.io/Clone-section-of-form-using-jQuery/ES6-JavaScript/
-Ver: 0.1.4-alpha
+Ver: 0.1.5-alpha
 
 The MIT License (MIT)
 
@@ -26,140 +25,191 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
-const btnDel = document.getElementById("btnDel");
-const btnAdd = document.getElementById("btnAdd");
 
-// Enable the "add" button
-btnAdd.disabled = false;
-// Disable the "remove" button
-btnDel.disabled = true;
+/*
+  How it works
+  ------------
+  Markup needed on the page:
+    - the first section:   <div id="entry1" class="clonedInput"> ... </div>
+    - an "add" button:     id="btnAdd"
+    - a "remove" button:   id="btnDel"
 
-btnAdd.addEventListener(
-  "click",
-  function () {
-    // Checks to see how many duplicated sections we currently have
-    let num = document.getElementsByClassName("clonedInput").length;
-    // The numeric ID of the new input field being added, increasing by 1 each time
-    let newNum = num + 1;
-    let newElem = document.getElementById("entry" + num);
-    let newElemCloned = newElem.cloneNode(true);
-    // create the new element via clone(), and manipulate it's ID using newNum value
-    newElemCloned.setAttribute("id", `entry${newNum}`);
+  Every new section is copied from #entry1 (never from the last section, so a
+  mistake in one copy is not passed on). Inside the copy, every `id`, label
+  `for`, `name`, `aria-describedby`, `aria-labelledby` and `aria-controls` gets
+  the prefix "ID<number>_". Example: in section 2, id="first_name" becomes
+  id="ID2_first_name" and its <label for="first_name"> becomes
+  for="ID2_first_name". You do not need to list your fields in this file.
 
-    // Header - <H2>
-    let header = newElemCloned.querySelector(".heading-reference");
-    header.setAttribute("id", "ID" + newNum + "_reference");
-    header.setAttribute("name", "ID" + newNum + "_reference");
-    header.innerHTML = "Entry #" + newNum;
+  All typed values, checked boxes, checked radios and chosen options are cleared
+  in the copy.
 
-    // Title - <select>
-    let title = newElemCloned.querySelector(".label_ttl");
-    title.setAttribute("for", "ID" + newNum + "_title");
-    let titleSelect = newElemCloned.querySelector(".select_ttl");
-    titleSelect.setAttribute("id", "ID" + newNum + "_title");
-    titleSelect.setAttribute("name", "ID" + newNum + "_title");
+  An element with the class "heading-reference" gets the text "Entry #<number>".
+*/
 
-    // First name - <input> text
-    let firstNameLabel = newElemCloned.querySelector(".label_fn");
-    firstNameLabel.setAttribute("for", "ID" + newNum + "_first_name");
-    let firstNameInput = newElemCloned.querySelector(".input_fn");
-    firstNameInput.setAttribute("id", "ID" + newNum + "_first_name");
-    firstNameInput.setAttribute("name", "ID" + newNum + "_first_name");
-    firstNameInput.value = "";
+// The most sections a user can have, counting the first one.
+const MAX_SECTIONS = 5;
 
-    // Last name - <input> text
-    let lastNameLabel = newElemCloned.querySelector(".label_ln");
-    lastNameLabel.setAttribute("for", "ID" + newNum + "_last_name");
-    let lastNameInput = newElemCloned.querySelector(".input_ln");
-    lastNameInput.setAttribute("id", "ID" + newNum + "_last_name");
-    lastNameInput.setAttribute("name", "ID" + newNum + "_last_name");
-    lastNameInput.value = "";
+const SECTION_CLASS = "clonedInput";
+const SECTION_ID_PREFIX = "entry";
+const LIMIT_LABEL = "You've reached the limit";
 
-    /*  Color - <input> checkboxes
-        Note that each input_checkboxitem has a unique identifier "-0".
-        This helps pair up duplicated checkboxes and labels correctly. A bit verbose, at the moment.
-    */
-    let colorLabel = newElemCloned.querySelector(".label_checkboxitem");
-    colorLabel.setAttribute("for", "ID" + newNum + "_checkboxitem");
-    // -0
-    let colorInput0 = newElemCloned.querySelector(".input_checkboxitem-0");
-    colorInput0.setAttribute("id", "ID" + newNum + "_checkboxitem-0");
-    colorInput0.setAttribute("name", "ID" + newNum + "_checkboxitem");
-    // -1
-    let colorInput1 = newElemCloned.querySelector(".input_checkboxitem-1");
-    colorInput1.setAttribute("id", "ID" + newNum + "_checkboxitem-1");
-    colorInput1.setAttribute("name", "ID" + newNum + "_checkboxitem");
-    // -2
-    let colorInput2 = newElemCloned.querySelector(".input_checkboxitem-2");
-    colorInput2.setAttribute("id", "ID" + newNum + "_checkboxitem-2");
-    colorInput2.setAttribute("name", "ID" + newNum + "_checkboxitem");
-    // clear the checkboxes for cloned section -------- TODO: improve this (see radios).
-    let inputs = newElemCloned.getElementsByTagName("input");
-    for (let c = 0; c < inputs.length; c++) {
-      if (inputs[c].type.toLowerCase() == "checkbox") {
-        inputs[c].checked = false;
-      }
+// Attributes that hold one or more element IDs, separated by spaces.
+const ID_REFERENCE_ATTRIBUTES = [
+  "aria-describedby",
+  "aria-labelledby",
+  "aria-controls",
+];
+
+// Input types whose `value` is fixed by the page author and must not be cleared.
+const KEEP_VALUE_TYPES = [
+  "checkbox",
+  "radio",
+  "hidden",
+  "button",
+  "submit",
+  "reset",
+  "image",
+];
+
+// <button> shows its text content; <input type="button"> shows its value.
+function getButtonLabel(button) {
+  return button.tagName === "INPUT" ? button.value : button.textContent;
+}
+
+function setButtonLabel(button, text) {
+  if (button.tagName === "INPUT") {
+    button.value = text;
+  } else {
+    button.textContent = text;
+  }
+}
+
+function countSections() {
+  return document.getElementsByClassName(SECTION_CLASS).length;
+}
+
+function renumberSection(section, newNum) {
+  const prefix = `ID${newNum}_`;
+
+  section.setAttribute("id", SECTION_ID_PREFIX + newNum);
+
+  section.querySelectorAll("[id]").forEach((el) => {
+    el.id = prefix + el.id;
+  });
+
+  section.querySelectorAll("label[for]").forEach((label) => {
+    label.htmlFor = prefix + label.htmlFor;
+  });
+
+  ID_REFERENCE_ATTRIBUTES.forEach((attr) => {
+    section.querySelectorAll(`[${attr}]`).forEach((el) => {
+      const ids = el.getAttribute(attr).trim().split(/\s+/);
+      el.setAttribute(attr, ids.map((id) => prefix + id).join(" "));
+    });
+  });
+
+  section
+    .querySelectorAll("input[name], select[name], textarea[name], button[name]")
+    .forEach((field) => {
+      field.name = prefix + field.name;
+    });
+
+  section.querySelectorAll(".heading-reference").forEach((heading) => {
+    heading.textContent = `Entry #${newNum}`;
+  });
+}
+
+function clearSection(section) {
+  section.querySelectorAll("input").forEach((input) => {
+    const type = input.type.toLowerCase();
+    if (type === "checkbox" || type === "radio") {
+      input.checked = false;
+    } else if (!KEEP_VALUE_TYPES.includes(type)) {
+      input.value = "";
     }
+  });
 
-    // Skate - <input> radio
-    let skateLabel = newElemCloned.querySelector(".label_radio");
-    skateLabel.setAttribute("for", "ID" + newNum + "_radioitem");
-    let skateAnswerInput = newElemCloned.getElementsByClassName("input_radio");
-    for (let r = 0; r < skateAnswerInput.length; r++) {
-      skateAnswerInput[r].setAttribute("id", "ID" + newNum + "_radioitem");
-      skateAnswerInput[r].setAttribute("name", "ID" + newNum + "_radioitem");
-      if (skateAnswerInput[r].type.toLowerCase() == "radio") {
-        skateAnswerInput[r].checked = false;
-      }
-    }
+  section.querySelectorAll("textarea").forEach((textarea) => {
+    textarea.value = "";
+  });
 
-    // Email - <input> text
-    let emailLabel = newElemCloned.querySelector(".label_email");
-    emailLabel.setAttribute("for", "ID" + newNum + "_email_address");
-    let emailInput = newElemCloned.querySelector(".input_email");
-    emailInput.setAttribute("id", "ID" + newNum + "_email_address");
-    emailInput.setAttribute("name", "ID" + newNum + "_email_address");
-    emailInput.value = "";
+  section.querySelectorAll("select").forEach((select) => {
+    let hasDefault = false;
+    Array.from(select.options).forEach((option) => {
+      option.selected = option.defaultSelected;
+      if (option.defaultSelected) hasDefault = true;
+    });
+    if (!hasDefault) select.selectedIndex = select.multiple ? -1 : 0;
+  });
+}
 
-    // Insert the new element after the last "duplicatable" input field
-    newElem.after(newElemCloned);
+function focusFirstField(section) {
+  const field = section.querySelector(
+    "input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])"
+  );
+  if (field) field.focus();
+}
 
-    // Enable the "remove" button. This only shows once you have a duplicated section.
-    btnDel.disabled = false;
+function init() {
+  const btnAdd = document.getElementById("btnAdd");
+  const btnDel = document.getElementById("btnDel");
+  const firstSection = document.getElementById(SECTION_ID_PREFIX + "1");
 
-    // Right now you can only add 4 sections, for a total of 5. Change '5' below to the max number of sections you want to allow.
-    if (newNum === 5) {
+  // Do nothing on pages that do not have the expected markup.
+  if (!btnAdd || !btnDel || !firstSection) return;
+
+  const addLabel = getButtonLabel(btnAdd);
+
+  function updateButtons() {
+    const num = countSections();
+    btnDel.disabled = num <= 1;
+    if (num >= MAX_SECTIONS) {
       btnAdd.disabled = true;
-      btnAdd.setAttribute("value", "You've reached the limit");
+      setButtonLabel(btnAdd, LIMIT_LABEL);
+    } else {
+      btnAdd.disabled = false;
+      setButtonLabel(btnAdd, addLabel);
     }
-  },
-  false
-);
+  }
 
-btnDel.addEventListener(
-  "click",
-  function () {
-    // check how many duplicated sections we currently have
-    let num = document.getElementsByClassName("clonedInput").length;
+  btnAdd.addEventListener("click", () => {
+    const num = countSections();
+    if (num >= MAX_SECTIONS) return;
 
-    // Confirmation dialog box
+    const newNum = num + 1;
+    const lastSection = document.getElementById(SECTION_ID_PREFIX + num);
+    const newSection = firstSection.cloneNode(true);
+
+    renumberSection(newSection, newNum);
+    clearSection(newSection);
+
+    lastSection.after(newSection);
+    updateButtons();
+    focusFirstField(newSection);
+  });
+
+  btnDel.addEventListener("click", () => {
+    const num = countSections();
+    if (num <= 1) return;
+
     if (
       confirm(
         `Are you sure you wish to remove Entry #${num}? This cannot be undone.`
       )
     ) {
-      // remove last section
-      document.getElementById("entry" + num).remove(); // TODO: .remove doesn't work in IE :|
-      // update num
-      num = document.getElementsByClassName("clonedInput").length;
-      if (num == 1) {
-        btnDel.disabled = true;
-      }
-      if (num < 5) {
-        btnAdd.disabled = false;
-        btnAdd.setAttribute("value", "add section");
-      }
+      document.getElementById(SECTION_ID_PREFIX + num).remove();
+      updateButtons();
+      // The remove button may now be disabled, so move focus somewhere usable.
+      (btnDel.disabled ? btnAdd : btnDel).focus();
     }
-  },
-  false
-);
+  });
+
+  updateButtons();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}

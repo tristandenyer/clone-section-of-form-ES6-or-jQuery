@@ -1,86 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Dynamically Duplicating a form, by Tristan Denyer</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.3/css/bootstrap.min.css" integrity="sha384-Zug+QiDoJOrZ5t4lssLdxGhVrurbmBWopoEl+M6BdEfwnCJZtKxi1KgxUyJq13dy" crossorigin="anonymous">
-    <style>
-      /* ==========================================================================
-          Demo using Bootstrap 4.0.0-beta.3 and jQuery 3.2.1 (not "slim" version).
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <link rel="stylesheet" href="../css/demo.css">
+    <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
 
-          You don't need any of the following styles for the form to work properly, 
-          these are just helpers for the demo/test page.
-        ========================================================================== */
-
-      #wrapper { 
-        width:595px;
-        margin:0 auto;
-      }
-      legend {
-        margin-top: 20px;
-      }
-      #attribution {
-        font-size:12px;
-        color:#999;
-        padding:20px;
-        margin:20px 0;
-        border-top:1px solid #ccc;
-      }
-      #O_o { 
-        text-align: center; 
-        background: #33577b;
-        color: #b4c9dd;
-        border-bottom: 1px solid #294663;
-      }
-      #O_o a:link, #O_o a:visited {
-        color: #b4c9dd;
-        border-bottom: #b4c9dd;
-        display: block;
-        padding: 8px;
-        text-decoration: none;
-      }
-      #O_o a:hover, #O_o a:active {
-        color: #fff;
-        border-bottom: #fff;
-        text-decoration: none;
-      }
-      @media only screen and (max-width: 620px), only screen and (max-device-width: 620px) {
-        #wrapper {
-          width: 90%;
-        }
-        legend {
-          font-size: 24px;
-          font-weight: 500;
-        }
-      }
-      </style>
-    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
-
-    <script type="text/javascript">
-    // if Google is down, it looks to local file...
-    if (typeof jQuery == 'undefined') {
-      document.write(unescape("%3Cscript src='js/jquery-1.11.2.min.js' type='text/javascript'%3E%3C/script%3E"));
-    }
-    </script>
-    <script type="text/javascript" src="js/clone-form-td.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.3/js/bootstrap.min.js" integrity="sha384-a5N7Y/aK3qNeh15eJKGWxsqtnX/wWdSZSKp+81YjTmS15nvnvxKHuzaWwXHDli+4" crossorigin="anonymous"></script> <!-- only added as a smoke test for js conflicts -->
+    <script src="js/clone-form-td.js"></script>
 </head>
 
 <body>
-    <div id="O_o" class="mb-3"><a href="https://github.com/tristandenyer/Clone-section-of-form-using-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a></div>
+    <div class="O_o" class="mb-3"><a href="https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a></div>
     <div id="wrapper">
       <div class="well well-lg">
-        <h2>Single section</h1>
+        <h2>Single section</h2>
         <p>This demo shows the ability to clone multiple form elements at the same time (or a section of a form.) For cloning multiple subcomponents of a form independently <a href="dynamic-form-bootstrap-4-0-multiple.html">see other demo</a>.</p>
       </div>
       <form action="#" method="post" id="sign-up_area" role="form">
-        <legend>Demo form using Bootstrap 4.0.0-beta.3</legend>
+        <fieldset>
+          <legend>Demo form using Bootstrap 4.6.2</legend>
         <div id="entry1" class="clonedInput">
-          <h2 id="reference" name="reference" class="heading-reference">Entry #1</h2>
-          <fieldset>
+          <h2 id="reference" class="heading-reference">Entry #1</h2>
 
           <!-- Select Basic -->
           <label class="label_ttl control-label" for="title">Title:</label>
@@ -98,8 +41,8 @@
           <!-- Text input-->
           <div class="form-group">
             <label class="label_fn control-label" for="first_name">First name:</label>
-            <input id="first_name" name="first_name" type="text" placeholder="" class="input_fn form-control" required="">
-            <p class="help-block">This field is required.</p>
+            <input id="first_name" name="first_name" type="text" placeholder="" class="input_fn form-control" aria-describedby="first_name_help" required="">
+            <p id="first_name_help" class="help-block">This field is required.</p>
           </div>
 
           <!-- Text input-->
@@ -124,8 +67,8 @@
           </div>
 
           <!-- Multiple Checkboxes (inline) -->
-          <div class="mb-3">
-            <label class="label_checkboxitem control-label" for="checkboxitem">What flavors?</label>
+          <div class="mb-3" role="group" aria-labelledby="checkboxitem_label">
+            <p id="checkboxitem_label" class="label_checkboxitem control-label group-label">What flavors?</p>
             <div class="form-check form-check-inline">
               <input class="form-check-input input_checkboxitem-0" type="checkbox" id="checkboxitem-0" name="checkboxitem" value="Apple">
               <label class="form-check-label checkboxitem-0" for="checkboxitem-0">Apple</label>
@@ -141,8 +84,8 @@
           </div>
 
           <!-- Multiple Radios -->
-          <div class="mb-3">
-            <label class="control-label" for="radioitem">Do you skate?</label>
+          <div class="mb-3" role="group" aria-labelledby="radioitem_label">
+            <p id="radioitem_label" class="control-label group-label">Do you skate?</p>
             <div class="form-check form-check-inline">
               <input class="form-check-input input_radio" type="radio" name="radioitem" id="radioitem-0" value="Yes">
               <label class="form-check-label label_radio" for="radioitem-0">Yes</label>
@@ -166,8 +109,8 @@
 
         <!-- Single Checkboxe (inline) -->
         <div class="form-check form-check-inline mb-3">
-          <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
-          <label class="form-check-label" for="inlineCheckbox1">Yes, I accept the terms of service.</label>
+          <input class="form-check-input" type="checkbox" id="terms" name="terms" value="accepted">
+          <label class="form-check-label" for="terms">Yes, I accept the terms of service.</label>
         </div>
 
         <!-- Button -->
@@ -179,14 +122,14 @@
       <div id="attribution">
         This demo and plugin uses code and assets from the following sources:
         <ul>
-            <li>Basic form and CSS - <a href="http://getbootstrap.com/" target="_blank">Bootstrap 4.0.0-beta.3</a></li>
-            <li>Forked from <a href="http://charlie.griefer.com/blog/2009/09/17/jquery-dynamically-adding-form-elements/" target="_blank">Charlie Griefer's original clone plugin.</a></li>
-            <li>Using <a href="https://jquery.com/download/" target="_blank">jQuery 3.2.1 (not "slim" version)</a></li>
+            <li>Basic form and CSS - <a href="https://getbootstrap.com/" target="_blank" rel="noopener">Bootstrap 4.6.2</a></li>
+            <li>Forked from <a href="https://web.archive.org/web/20190131144125/http://charlie.griefer.com/blog/2009/09/17/jquery-dynamically-adding-form-elements/" target="_blank" rel="noopener">Charlie Griefer's original clone plugin.</a></li>
+            <li>Using <a href="https://jquery.com/download/" target="_blank" rel="noopener">jQuery 4.1.0</a></li>
         </ul>
       </div> <!-- end attribution -->
     </div> <!-- end wrapper -->
-    <div id="O_o">
-      <a href="https://github.com/tristandenyer/Clone-section-of-form-using-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a>
+    <div class="O_o">
+      <a href="https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a>
     </div>
 </body>
 </html>

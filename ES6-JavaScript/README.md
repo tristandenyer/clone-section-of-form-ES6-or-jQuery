@@ -1,59 +1,61 @@
-# Duplicate a section of a form, maintaining accessibility (a11y)
+# @tristandenyer/clone-form
 
-Using plain JavaScript (ES6), you can now duplicate a section of a form (as well as destroy the last cloned section), the whole form, or just one or two inputs. This also allows the user to add an empty form section with unique, iterative `ID`, `for`, `name`, and `label` to maintain accessibility (a11y) and work with the database.
+[![npm](https://img.shields.io/npm/v/@tristandenyer/clone-form)](https://www.npmjs.com/package/@tristandenyer/clone-form)
 
-If you prefer, the index.js file is well-commented.
+Let users add and remove repeated sections of a form ("add another person"), with no dependencies. Each new section is an empty copy of the first one, and every `id`, `name`, label `for` and `aria-*` reference in it is renumbered, so labels stay connected to their own inputs and the server receives each section separately.
 
-## jQuery version
+Full documentation: [project README](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery#readme).
 
-There's a [jQuery version](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/jQuery "jQuery version"), if you are into that kind of thing. It's been in development since June 2013, and is more stable, at the moment.
+## Install
 
-## ES6 JavaScript version
+```sh
+npm install @tristandenyer/clone-form
+```
 
-This [ES6 version](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/ES6-JavaScript "ES6 version") was a direct port over from the jQuery version. While it's functionaly the same as the jQuery version, there are some notable todos and refactoring that needs to be done before it can be used in production environments.
+```js
+// Runs once on import and connects to the markup below. The package has no exports.
+import "@tristandenyer/clone-form";
+```
 
-## Capabilities
+Or copy `index.js` into your project and load it at the end of `<body>`.
 
-This cloning script is built to:
+## Markup
 
-- allow a user to duplicate a section (one or more inputs) of a form
-- _not_ duplicate the user’s inputs from the original section, but show a fresh, empty section below the original
-- stop a user from adding new sections at a specified integer (default is 5 total)
-- maintain the accessibility of matching the labels to the input attributes, even after cloning
-- increment the updated `for`, `id` and `name` attributes (ID2*, ID3*, ID4\_) so as to be unique pairs
-- be customizable to work with your existing form
+```html
+<form action="/people" method="post">
+  <div id="entry1" class="clonedInput">
+    <h2 class="heading-reference">Entry #1</h2>
+    <label for="first_name">First name</label>
+    <input id="first_name" name="first_name" type="text">
+  </div>
 
-This is _not_ a drop-in-and-it-works solution. You can see in the index.js file that we depend on querying for classnames to update the `for`, `id` and `name` attributes of inputs, among other things.
+  <button type="button" id="btnAdd">Add person</button>
+  <button type="button" id="btnDel">Remove last person</button>
+</form>
+```
 
-## How it works
+- `#entry1.clonedInput`: the section to copy. Put any fields inside.
+- `#btnAdd`, `#btnDel`: the add and remove buttons.
+- `.heading-reference` (optional): becomes "Entry #2", "Entry #3"… in each copy.
 
-1. you wrap the section you want to allow to be cloned with a div with a class of `clonedInput`.
-2. on click, we clone that section and all of its children nodes
-3. then we increment a number variable (to keep track of sections; `for`, `id` and `name` attributes; removing sections...)
-4. increment the `for`, `id` and `name` attributes (ID2*, ID3*, ID4\_) of inputs
-5. set all input values to null
-6. insert the cloned and updated section after the previous
-7. check if we are at the max allowable sections, and update buttons accordingly
+If any of the required elements is missing, the script does nothing.
 
-## Form field support
+## What the user gets
 
-This is currently supporting the cloning of:
+- Section 2 has `id="ID2_first_name"`, `name="ID2_first_name"` and `<label for="ID2_first_name">`. Section 1 keeps its original names.
+- New sections are empty: text cleared, checkboxes and radios unchecked, `<select>` back to its default.
+- Focus moves to the first field of a new section.
+- At 5 sections (`MAX_SECTIONS` at the top of `index.js`) the add button is disabled and reads "You've reached the limit".
+- Remove asks for confirmation, then removes the last section.
 
-- `<input>` type="text"
-- `<input>` type="checkbox"
-- `<input>` type="radio"
-- `<select>` menu of options
+## Browser support
 
-## Demos
+Current Chrome, Edge, Firefox and Safari. Internet Explorer is not supported.
 
-The public ES6 static site demo can be [viewed here](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/blob/master/ES6-JavaScript/demo.html) (download repo and view).
+## Changes and roadmap
 
-There is also a demo using the Rollup.js starter app [available in this repo](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/clone-demo-rollup-js) (download repo and run--[see README for details](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/blob/master/clone-demo-rollup-js/README.md)).
-
-### Cool Time Budget Calculator on Codepen
-
-I found a pen that uses this to create a simple form for a calculator. [View it here](https://codepen.io/anon/pen/bdJvgG "View Cool Time Budget Calculator on Codepen").
+See [CHANGELOG.md](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/blob/master/CHANGELOG.md). Version 1.0 will add a configurable API (`cloneGroup(element, options)`), removal of any section, and TypeScript types.
 
 ## License
 
-The MIT License (MIT)
+MIT © Tristan Denyer
