@@ -86,7 +86,12 @@ $(function () {
     $.each(ID_REFERENCE_ATTRIBUTES, function (_, attr) {
       $section.find("[" + attr + "]").each(function () {
         var ids = String($(this).attr(attr)).trim().split(/\s+/);
-        $(this).attr(attr, $.map(ids, function (id) { return prefix + id; }).join(" "));
+        $(this).attr(
+          attr,
+          $.map(ids, function (id) {
+            return prefix + id;
+          }).join(" ")
+        );
       });
     });
     $section.find("input[name], select[name], textarea[name], button[name]").each(function () {

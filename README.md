@@ -10,10 +10,10 @@ Many forms need a part that repeats: "add another person", "add another phone nu
 
 Two versions do the same job:
 
-| Version | Dependencies | Status |
-|---|---|---|
-| [Plain JavaScript](ES6-JavaScript/) (`ES6-JavaScript/index.js`) | none | Active. On npm as `@tristandenyer/clone-form`. |
-| [jQuery](jQuery/) (`jQuery/js/clone-form-td.js`) | jQuery 3.x or 4.x | Maintenance only: bug and security fixes. |
+| Version                                                         | Dependencies      | Status                                         |
+| --------------------------------------------------------------- | ----------------- | ---------------------------------------------- |
+| [Plain JavaScript](ES6-JavaScript/) (`ES6-JavaScript/index.js`) | none              | Active. On npm as `@tristandenyer/clone-form`. |
+| [jQuery](jQuery/) (`jQuery/js/clone-form-td.js`)                | jQuery 3.x or 4.x | Maintenance only: bug and security fixes.      |
 
 ## Contents
 
@@ -43,14 +43,14 @@ python3 -m http.server 8080
 
 Then open:
 
-| Page | Shows |
-|---|---|
-| [`ES6-JavaScript/demo.html`](ES6-JavaScript/demo.html) | Plain JavaScript, Bootstrap 4.6 CSS |
-| [`jQuery/dynamic-form.html`](jQuery/dynamic-form.html) | jQuery, no CSS framework |
-| [`jQuery/dynamic-form-bootstrap-4-0.html`](jQuery/dynamic-form-bootstrap-4-0.html) | jQuery, Bootstrap 4.6 CSS |
-| [`jQuery/dynamic-form-bootstrap-3-0.html`](jQuery/dynamic-form-bootstrap-3-0.html) | jQuery, Bootstrap 3.4 CSS |
-| [`jQuery/dynamic-form-bootstrap-4-0-multiple.html`](jQuery/dynamic-form-bootstrap-4-0-multiple.html) | jQuery, two groups that repeat independently (email, phone) |
-| [`jQuery/dynamic-form-bootstrap-3-3-4-multiple.html`](jQuery/dynamic-form-bootstrap-3-3-4-multiple.html) | Same as above, Bootstrap 3.4 CSS |
+| Page                                                                                                     | Shows                                                       |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`ES6-JavaScript/demo.html`](ES6-JavaScript/demo.html)                                                   | Plain JavaScript, Bootstrap 4.6 CSS                         |
+| [`jQuery/dynamic-form.html`](jQuery/dynamic-form.html)                                                   | jQuery, no CSS framework                                    |
+| [`jQuery/dynamic-form-bootstrap-4-0.html`](jQuery/dynamic-form-bootstrap-4-0.html)                       | jQuery, Bootstrap 4.6 CSS                                   |
+| [`jQuery/dynamic-form-bootstrap-3-0.html`](jQuery/dynamic-form-bootstrap-3-0.html)                       | jQuery, Bootstrap 3.4 CSS                                   |
+| [`jQuery/dynamic-form-bootstrap-4-0-multiple.html`](jQuery/dynamic-form-bootstrap-4-0-multiple.html)     | jQuery, two groups that repeat independently (email, phone) |
+| [`jQuery/dynamic-form-bootstrap-3-3-4-multiple.html`](jQuery/dynamic-form-bootstrap-3-3-4-multiple.html) | Same as above, Bootstrap 3.4 CSS                            |
 
 Opening the files directly from disk (`file://`) also works.
 
@@ -82,9 +82,11 @@ Copy `ES6-JavaScript/index.js` into your project and load it at the end of `<bod
 Copy `jQuery/js/clone-form-td.js` into your project and load it after jQuery:
 
 ```html
-<script src="https://code.jquery.com/jquery-4.1.0.min.js"
-        integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2"
-        crossorigin="anonymous"></script>
+<script
+  src="https://code.jquery.com/jquery-4.1.0.min.js"
+  integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2"
+  crossorigin="anonymous"
+></script>
 <script src="/js/clone-form-td.js"></script>
 ```
 
@@ -99,15 +101,14 @@ Both versions look for the same markup:
     <h2 class="heading-reference">Entry #1</h2>
 
     <label for="first_name">First name</label>
-    <input id="first_name" name="first_name" type="text"
-           aria-describedby="first_name_help">
+    <input id="first_name" name="first_name" type="text" aria-describedby="first_name_help" />
     <p id="first_name_help">As it appears on your ID.</p>
 
     <div role="group" aria-labelledby="skate_label">
       <p id="skate_label">Do you skate?</p>
-      <input type="radio" id="skate_yes" name="skate" value="yes">
+      <input type="radio" id="skate_yes" name="skate" value="yes" />
       <label for="skate_yes">Yes</label>
-      <input type="radio" id="skate_no" name="skate" value="no">
+      <input type="radio" id="skate_no" name="skate" value="no" />
       <label for="skate_no">No</label>
     </div>
   </div>
@@ -119,12 +120,12 @@ Both versions look for the same markup:
 </form>
 ```
 
-| Element | Required | Purpose |
-|---|---|---|
-| `#entry1.clonedInput` | yes | The section that gets copied. Put any fields inside. |
-| `#btnAdd` | yes | Adds a section. `<button>` or `<input type="button">`. |
-| `#btnDel` | yes | Removes the last section, after a confirmation prompt. |
-| `.heading-reference` | no | Its text becomes "Entry #2", "Entry #3"… in each copy. |
+| Element               | Required | Purpose                                                |
+| --------------------- | -------- | ------------------------------------------------------ |
+| `#entry1.clonedInput` | yes      | The section that gets copied. Put any fields inside.   |
+| `#btnAdd`             | yes      | Adds a section. `<button>` or `<input type="button">`. |
+| `#btnDel`             | yes      | Removes the last section, after a confirmation prompt. |
+| `.heading-reference`  | no       | Its text becomes "Entry #2", "Entry #3"… in each copy. |
 
 If any required element is missing, the script does nothing and throws no error.
 
@@ -146,13 +147,13 @@ Example: in section 2, `<input id="first_name" name="first_name">` becomes `<inp
 
 ## Field names on the server
 
-The first section keeps its original names. Section *n* adds the prefix `ID<n>_`:
+The first section keeps its original names. Section _n_ adds the prefix `ID<n>_`:
 
-| Section | `name` sent to the server |
-|---|---|
-| 1 | `first_name`, `skate` |
-| 2 | `ID2_first_name`, `ID2_skate` |
-| 3 | `ID3_first_name`, `ID3_skate` |
+| Section | `name` sent to the server     |
+| ------- | ----------------------------- |
+| 1       | `first_name`, `skate`         |
+| 2       | `ID2_first_name`, `ID2_skate` |
+| 3       | `ID3_first_name`, `ID3_skate` |
 
 To read all sections, start at 2 and stop at the first number that is missing. Example in Node.js with Express:
 
@@ -175,10 +176,10 @@ A group of checkboxes that share one `name` sends one value per checked box. Som
 
 Settings are constants at the top of each script. To change them, edit your copy of the file.
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `MAX_SECTIONS` | `5` | The most sections allowed, counting the first one. |
-| `LIMIT_LABEL` | `"You've reached the limit"` | Text of the **add** button at the limit. |
+| Setting        | Default                      | Meaning                                            |
+| -------------- | ---------------------------- | -------------------------------------------------- |
+| `MAX_SECTIONS` | `5`                          | The most sections allowed, counting the first one. |
+| `LIMIT_LABEL`  | `"You've reached the limit"` | Text of the **add** button at the limit.           |
 
 The plain JavaScript file also has `SECTION_CLASS` (`"clonedInput"`) and `SECTION_ID_PREFIX` (`"entry"`).
 
@@ -216,13 +217,13 @@ The demo pages are checked with [axe-core](https://github.com/dequelabs/axe-core
 ```js
 cloneGroup({
   sectionClass: "clonedInput_2", // class on every section in the group
-  sectionPrefix: "phone",        // first section is #phone1
+  sectionPrefix: "phone", // first section is #phone1
   addButton: "#btnAdd_2",
   delButton: "#btnDel_2",
   max: 5,
   labelSelector: ".label_phone", // optional: element whose text shows the number
-  labelText: "Phone #",          // optional: becomes "Phone #2:"
-  removeMessage: "Are you sure you wish to remove this phone number? This cannot be undone."
+  labelText: "Phone #", // optional: becomes "Phone #2:"
+  removeMessage: "Are you sure you wish to remove this phone number? This cannot be undone.",
 });
 ```
 
@@ -246,7 +247,26 @@ Version 1.0 of the plain JavaScript version will be a configurable library: `clo
 
 Bug reports and pull requests are welcome in [GitHub Issues](https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/issues).
 
-Before sending a change to a script, open every demo page, add sections up to the limit, remove them all, and check that each label still selects its own input.
+### Development
+
+Requires Node.js 22.13 or later (`.nvmrc` pins 26).
+
+```sh
+npm install
+npx playwright install   # first time only: downloads the test browsers
+npm run serve            # demos at http://127.0.0.1:4173/ES6-JavaScript/demo.html
+```
+
+| Command             | What it does                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`          | Unit tests for the plain JavaScript version (Vitest, simulated browser). About 1 second.                                               |
+| `npm run test:e2e`  | Every demo page in Chrome, Firefox and WebKit (Playwright), with an accessibility check (axe-core, WCAG 2 A and AA). About 45 seconds. |
+| `npm run lint`      | Finds code errors (ESLint).                                                                                                            |
+| `npm run format`    | Formats code and Markdown (Prettier). `npm run format:check` only reports.                                                             |
+| `npm run typecheck` | Type-checks `ES6-JavaScript/index.js` from its JSDoc comments (TypeScript).                                                            |
+| `npm run check`     | All of the above. GitHub runs the same checks on every pull request.                                                                   |
+
+The `package.json` at the root is only for these tools and is never published. The npm package is `ES6-JavaScript/`.
 
 ## Credits
 

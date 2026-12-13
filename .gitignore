@@ -36,3 +36,11 @@
 Icon?
 ehthumbs.db
 Thumbs.db
+# Tooling #
+###########
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+node-compile-cache/
