@@ -165,7 +165,7 @@ Accessibility: focus moves to the first field of a new item; after a removal, to
 
 ### Phase 4 — Demos and docs — DONE
 
-1. Demo site on GitHub Pages (https://tristandenyer.github.io/clone-section-of-form-ES6-or-jQuery/demo/), deployed by `.github/workflows/pages.yml` on every push to `master`. No Vite: the pages are plain HTML that load `dist/`, so `scripts/build-site.mjs` copies the files into `_site/` and `scripts/check-site-links.mjs` checks every local link.
+1. No GitHub Pages site: decided against it. The demos run locally with `npm run serve`. `scripts/check-demo-links.mjs` checks every local link in the demo pages, in CI and in `npm run check`.
 2. Pages: `demo/index.html` (two groups, `data-` attributes), `demo/bootstrap.html` (Bootstrap 5.3), `demo/api.html` (`cloneGroup()` with a `<dialog>` confirmation, custom messages, event log). The 0.x and jQuery demos are linked as older versions. Each page has browser tests with an accessibility check.
 3. `clone-demo-rollup-js/` deleted. The README covers bundler use (`import { autoInit }`).
 4. Found while building the API demo: `cloneGroup()` failed on an element without `data-clone-group`. Fixed, with a unit test.

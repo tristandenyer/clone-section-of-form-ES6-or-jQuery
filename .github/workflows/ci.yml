@@ -31,8 +31,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Build the demo site and check its links
-        run: node scripts/build-site.mjs && node scripts/check-site-links.mjs
+      - run: npm run check:links
       - run: npm run check:package
       - run: npm run size
 

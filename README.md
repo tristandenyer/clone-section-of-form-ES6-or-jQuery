@@ -11,8 +11,6 @@ Many forms have a part that repeats: "add another person", "add another phone nu
 
 It has no dependencies, is about 2 KB compressed, and is set up with `data-` attributes or one function call.
 
-**[Live demos](https://tristandenyer.github.io/clone-section-of-form-ES6-or-jQuery/demo/)**: basic form, Bootstrap 5, and the JavaScript API.
-
 ## Contents
 
 - [Quick start](#quick-start)
@@ -53,7 +51,7 @@ It has no dependencies, is about 2 KB compressed, and is set up with `data-` att
 
 No other code is needed. The script sets up every `[data-clone-group]` on the page when it loads.
 
-[Try it in the live demo](https://tristandenyer.github.io/clone-section-of-form-ES6-or-jQuery/demo/), or locally: `npm install`, `npm run build`, `npm run serve`, then open http://127.0.0.1:4173/demo/.
+To try the demos: `npm install`, `npm run build`, `npm run serve`, then open http://127.0.0.1:4173/demo/. There are three: a basic form, Bootstrap 5, and the JavaScript API.
 
 ## Install
 
@@ -274,7 +272,7 @@ npm run serve            # http://127.0.0.1:4173/demo/index.html
 | `npm run typecheck`     | Type-checks the library, the tests and the 0.x script (TypeScript 6.0).                                              |
 | `npm run check:package` | Checks the package's exports and types (publint, Are the Types Wrong).                                               |
 | `npm run size`          | Fails if a build grows past 3 KB compressed (size-limit).                                                            |
-| `npm run site`          | Builds the demo site in `_site/` and checks that every local link works. GitHub Pages deploys it from `master`.      |
+| `npm run check:links`   | Checks that every local link and file in the demo pages exists.                                                      |
 | `npm run check`         | All of the above. GitHub runs the same checks on every pull request.                                                 |
 
 Releases: create a GitHub release whose tag matches `package.json` (for example `v1.0.0`). The release workflow runs every check and publishes to npm with provenance.
