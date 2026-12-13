@@ -30,7 +30,17 @@ jobs:
       # bundled with Node. Pinned to an exact version; update it by hand.
       - run: npm install -g npm@11.21.3
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
+      # Retries because the runner's package servers sometimes fail for a few
+      # minutes (for example a 403 from packages.microsoft.com), which stops
+      # the install before any test runs.
+      - name: Install browsers (up to 3 tries)
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium firefox webkit && exit 0
+            echo "Browser install failed (try $attempt of 3). Waiting 30 seconds."
+            sleep 30
+          done
+          exit 1
       - name: Check that the release tag matches package.json
         run: |
           version="v$(node -p "require('./package.json').version")"

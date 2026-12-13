@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # typescript-eslint and the type-definition build (tsc) need TypeScript's
+      # JavaScript API, which TypeScript 7 removed. typescript-eslint supports
+      # TypeScript below 6.1. Remove this when it supports 7.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     groups:
       dev-tools:
         patterns: ["*"]
