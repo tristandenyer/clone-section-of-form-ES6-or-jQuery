@@ -43,3 +43,4 @@ test-results/
 playwright-report/
 blob-report/
 coverage/
+node-compile-cache/
