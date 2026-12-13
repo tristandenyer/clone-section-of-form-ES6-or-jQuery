@@ -6,22 +6,24 @@
 
     <title>Dynamically Duplicating a form, by Tristan Denyer</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-    <link rel="stylesheet" href="../css/demo.css">
+    <link rel="stylesheet" href="../../css/demo.css">
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
 
-    <script src="js/clone-form-td-multiple.js"></script>
+    <script src="js/clone-form-td.js"></script>
 </head>
 
 <body>
     <div class="O_o"><a href="https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery">&laquo; Return to Tristan Denyer's GitHub page.</a></div>
     <div id="wrapper">
       <div class="well well-lg">
-        <h2>Multiple elements independently</h2>
-        <p>This demo shows the ability to clone multiple subcomponents of a form instead of a section. For cloning a single section of a form <a href="dynamic-form-bootstrap-3-0.html">see other demo</a>.</p>
+        <h2>Single section</h2>
+        <p>This demo shows the ability to clone multiple form elements at the same time (or a section of a form.) For cloning multiple subcomponents of a form independently <a href="dynamic-form-bootstrap-3-3-4-multiple.html">see other demo</a>.</p>
       </div>
       <form action="#" method="post" id="sign-up_area" role="form">
         <fieldset>
-        <legend>Demo form using Bootstrap 3.4.1</legend>
+          <legend>Demo form using Bootstrap 3.4.1</legend>
+        <div id="entry1" class="clonedInput">
+          <h2 id="reference" class="heading-reference">Entry #1</h2>
 
         <!-- Select Basic -->
         <label class="label_ttl control-label" for="title">Title:</label>
@@ -55,52 +57,29 @@
           <span class="input-group-addon">@</span>
           <input id="twitter_handle" name="twitter_handle" class="input_twt form-control" placeholder="" type="text">
         </div>
-
-        <!-- Begin cloned email section -->
-        <div id="entry1" class="clonedInput_1">
-          <!-- Text input-->
-          <div class="form-group">
-            <label class="label_email control-label" for="email_address">Email:</label>
-            <input id="email_address" name="email_address" type="text" placeholder="like this: billybob@example.com" class="input_email form-control">
-          </div>
-        </div><!-- end #entry1 -->
-        <!-- Button (Double) -->
-        <p>
-        <button type="button" id="btnAdd_1" name="btnAdd" class="btn btn-primary">Add email</button>
-          <button type="button" id="btnDel_1" name="btnDel" class="btn btn-danger"><span class="ui-button-text">Remove email</span></button>
-        </p>
-
-        <!-- Begin cloned phone section -->
-        <div id="phone1" class="clonedInput_2">
-          <!-- Text input-->
-          <div class="form-group">
-            <label class="label_phone control-label" for="phone_number">Phone:</label>
-            <input id="phone_number" name="phone_number" type="tel" class="input_phone form-control" placeholder="Phone number">
-          </div>
-        </div><!-- end #entry2 -->
-        <!-- Button (Double) -->
-        <p>
-        <button type="button" id="btnAdd_2" name="btnAdd_2" class="btn btn-primary">Add phone</button>
-          <button type="button" id="btnDel_2" name="btnDel_2" class="btn btn-danger">Remove phone</button>
-        </p>
+        <!-- Text input-->
+        <div class="form-group">
+          <label class="label_email control-label" for="email_address">Email:</label>
+          <input id="email_address" name="email_address" type="text" placeholder="like this: billybob@example.com" class="input_email form-control">
+        </div>
 
         <!-- Multiple Checkboxes (inline) -->
         <p id="checkboxitem_label" class="label_checkboxitem control-label group-label">What flavors?</p>
         <div class="input-group form-group" role="group" aria-labelledby="checkboxitem_label">
-          <label class="checkbox-inline" for="checkboxitem-0">
-            <input class="input_checkboxitem" type="checkbox" name="checkboxitem" id="checkboxitem-0" value="Apple">
+          <label class="checkbox-inline checkboxitem-0" for="checkboxitem-0">
+            <input class="input_checkboxitem-0" type="checkbox" name="checkboxitem" id="checkboxitem-0" value="Apple">
             Apple
           </label>
-          <label class="checkbox-inline" for="checkboxitem-1">
-            <input class="input_checkboxitem" type="checkbox" name="checkboxitem" id="checkboxitem-1" value="Berry">
+          <label class="checkbox-inline checkboxitem-1" for="checkboxitem-1">
+            <input class="input_checkboxitem-1" type="checkbox" name="checkboxitem" id="checkboxitem-1" value="Berry">
             Berry
           </label>
-          <label class="checkbox-inline" for="checkboxitem-2">
-            <input class="input_checkboxitem" type="checkbox" name="checkboxitem" id="checkboxitem-2" value="Peach">
+          <label class="checkbox-inline checkboxitem-2" for="checkboxitem-2">
+            <input class="input_checkboxitem-2" type="checkbox" name="checkboxitem" id="checkboxitem-2" value="Peach">
             Peach
           </label>
-          <label class="checkbox-inline" for="checkboxitem-3">
-            <input class="input_checkboxitem" type="checkbox" name="checkboxitem" id="checkboxitem-3" value="Grape">
+          <label class="checkbox-inline checkboxitem-3" for="checkboxitem-3">
+            <input class="input_checkboxitem-3" type="checkbox" name="checkboxitem" id="checkboxitem-3" value="Grape">
             Grape
           </label>
         </div>
@@ -109,15 +88,21 @@
         <p id="radioitem_label" class="label_radio control-label group-label">Do you skate?</p>
         <div class="input-group form-group" role="group" aria-labelledby="radioitem_label">
           <label class="radio" for="radioitem-0">
-            <input class="input_radio" type="radio" name="radioitem" id="radioitem-0" value="Yes">
-            Yes
-          </label>
-          <label class="radio" for="radioitem-1">
-            <input class="input_radio" type="radio" name="radioitem" id="radioitem-1" value="No">
-            No
-          </label>
+              <input class="input_radio" type="radio" name="radioitem" id="radioitem-0" value="Yes">
+              Yes
+            </label>
+            <label class="radio" for="radioitem-1">
+              <input class="input_radio" type="radio" name="radioitem" id="radioitem-1" value="No">
+              No
+            </label>
         </div>
-        
+        </div><!-- end #entry1 -->
+        <!-- Button (Double) -->
+        <p>
+        <button type="button" id="btnAdd" name="btnAdd" class="btn btn-primary">add section</button>
+          <button type="button" id="btnDel" name="btnDel" class="btn btn-danger">remove section above</button>
+        </p>
+
         <!-- Textarea -->
         <label class="control-label" for="notes">Notes:</label>
         <textarea id="notes" name="notes" class="form-control">Do you want to add a message?</textarea>

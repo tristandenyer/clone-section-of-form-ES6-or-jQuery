@@ -13,5 +13,5 @@
     "skipLibCheck": true
   },
   // The jQuery scripts are in maintenance mode and are checked by ESLint only.
-  "include": ["src", "tests/unit/**/*.ts", "ES6-JavaScript/index.js"]
+  "include": ["src", "tests/unit/**/*.ts", "legacy/es6/index.js"]
 }

@@ -1,5 +1,5 @@
 // Serves the repo as static files, for the browser tests and for viewing the
-// demos: `npm run serve`, then open http://127.0.0.1:4173/ES6-JavaScript/demo.html
+// demos: `npm run serve`, then open http://127.0.0.1:4173/legacy/es6/demo.html
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";

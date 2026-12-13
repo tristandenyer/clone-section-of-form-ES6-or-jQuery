@@ -2,7 +2,7 @@
   "printWidth": 120,
   "overrides": [
     {
-      "files": "jQuery/js/*.js",
+      "files": "legacy/jquery/js/*.js",
       "options": { "trailingComma": "es5" }
     }
   ]

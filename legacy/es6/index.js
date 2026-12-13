@@ -1,6 +1,6 @@
 /*
 Author: Tristan Denyer
-GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/ES6-JavaScript
+GitHub repo: https://github.com/tristandenyer/clone-section-of-form-ES6-or-jQuery/tree/master/legacy/es6
 Ver: 0.1.5-alpha
 
 The MIT License (MIT)

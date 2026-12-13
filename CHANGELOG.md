@@ -25,6 +25,7 @@ A new library that replaces the 0.x script. See "Migrating from 0.x" in the READ
 - The repo root is now the npm package. The 0.x script in `ES6-JavaScript/` is published under the npm tag `legacy`.
 - New demos in `demo/`: a basic form, a Bootstrap 5 example and a JavaScript API example.
 - Removed `clone-demo-rollup-js/`, which used Rollup 1 and plugins that are no longer maintained.
+- Moved the older versions: `jQuery/` is now `legacy/jquery/`, and `ES6-JavaScript/` is now `legacy/es6/`.
 
 ## ES6 0.1.5-alpha and jQuery 0.9.6.0 (2026-12-13)
 

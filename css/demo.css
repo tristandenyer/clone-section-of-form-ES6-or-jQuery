@@ -422,7 +422,7 @@ input[type="radio"] {
   margin: 0.5rem 0 0;
 }
 
-/* Page without a CSS framework (jQuery/dynamic-form.html) ------------------- */
+/* Page without a CSS framework (legacy/jquery/dynamic-form.html) ------------------- */
 
 .no-framework #wrapper > p,
 .no-framework #wrapper > ul {

@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 
-const FOLDERS = ["demo", "ES6-JavaScript", "jQuery"];
+const FOLDERS = ["demo", "legacy/es6", "legacy/jquery"];
 const pages = FOLDERS.flatMap((folder) =>
   readdirSync(folder, { recursive: true })
     .map(String)

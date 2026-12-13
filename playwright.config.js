@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "node tests/server.mjs",
-    url: `http://127.0.0.1:${PORT}/ES6-JavaScript/demo.html`,
+    url: `http://127.0.0.1:${PORT}/legacy/es6/demo.html`,
     env: { PORT: String(PORT) },
     reuseExistingServer: !process.env.CI,
   },
