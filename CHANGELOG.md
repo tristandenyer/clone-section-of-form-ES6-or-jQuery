@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI and release workflows retry the browser install up to 3 times, so a short outage of the runner's package servers no longer fails the run.
 - Security: GitHub Actions pinned to commit hashes; workflows no longer keep the git token after checkout; the release workflow installs an exact npm version; `SECURITY.md` explains how to report a vulnerability privately.
 
 ## 1.0.0 (2026-12-13)
