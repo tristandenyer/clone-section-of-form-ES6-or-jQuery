@@ -62,7 +62,8 @@
     "size": "size-limit",
     "serve": "node tests/server.mjs",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:e2e && npm run check:package && npm run size",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check",
+    "site": "npm run build && node scripts/build-site.mjs && node scripts/check-site-links.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

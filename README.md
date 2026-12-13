@@ -11,6 +11,8 @@ Many forms have a part that repeats: "add another person", "add another phone nu
 
 It has no dependencies, is about 2 KB compressed, and is set up with `data-` attributes or one function call.
 
+**[Live demos](https://tristandenyer.github.io/clone-section-of-form-ES6-or-jQuery/demo/)**: basic form, Bootstrap 5, and the JavaScript API.
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -51,7 +53,7 @@ It has no dependencies, is about 2 KB compressed, and is set up with `data-` att
 
 No other code is needed. The script sets up every `[data-clone-group]` on the page when it loads.
 
-To try the demo locally: `npm install`, `npm run build`, `npm run serve`, then open http://127.0.0.1:4173/demo/index.html.
+[Try it in the live demo](https://tristandenyer.github.io/clone-section-of-form-ES6-or-jQuery/demo/), or locally: `npm install`, `npm run build`, `npm run serve`, then open http://127.0.0.1:4173/demo/.
 
 ## Install
 
@@ -224,7 +226,7 @@ clone-form adds no visible styles. Hooks you can use:
 - `[data-clone-add]:disabled`, `[data-clone-remove]:disabled`: buttons at the limits.
 - `[data-clone-item] + [data-clone-item]`: every item after the first. A CSS animation on this selector runs when an item is added.
 
-`demo/index.html` and `css/demo.css` show one way to style it.
+`demo/index.html` with `css/demo.css`, and `demo/bootstrap.html` with Bootstrap 5, show two ways to style it.
 
 ## Browser support
 
@@ -272,6 +274,7 @@ npm run serve            # http://127.0.0.1:4173/demo/index.html
 | `npm run typecheck`     | Type-checks the library, the tests and the 0.x script (TypeScript 6.0).                                              |
 | `npm run check:package` | Checks the package's exports and types (publint, Are the Types Wrong).                                               |
 | `npm run size`          | Fails if a build grows past 3 KB compressed (size-limit).                                                            |
+| `npm run site`          | Builds the demo site in `_site/` and checks that every local link works. GitHub Pages deploys it from `master`.      |
 | `npm run check`         | All of the above. GitHub runs the same checks on every pull request.                                                 |
 
 Releases: create a GitHub release whose tag matches `package.json` (for example `v1.0.0`). The release workflow runs every check and publishes to npm with provenance.

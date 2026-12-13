@@ -1,6 +1,6 @@
 # Modernization plan: clone-section-of-form
 
-Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 done (PR open), 2026-12-13. Before this work, the last code change was 2019-09-29.
+Status: Phase 1 merged (PR #26), Phase 2 merged (PR #27), Phase 3 merged (PR #28), Phase 4 done, 2026-12-13. Before this work, the last code change was 2019-09-29.
 
 ## 1. What the repo is today
 
@@ -114,7 +114,7 @@ Dead links found on tristandenyer.com (all return 404): the blog post about this
 
 Moved to Phase 3: tsup build (ESM + IIFE + `.d.ts`). There is no `src/` to build until the 1.0 rewrite.
 
-### Phase 3 — New library, `v1.0.0` — DONE (not released)
+### Phase 3 — New library, `v1.0.0` — DONE (PR #28, not released)
 
 1. Write `src/` (TypeScript) per the design below, test first.
 2. Accessibility test: every label still points at exactly one input after add, remove, add.
@@ -163,11 +163,12 @@ The `<script>` build calls `autoInit()` when the page loads and exposes `window.
 
 Accessibility: focus moves to the first field of a new item; after a removal, to the next item (or the previous one, or the add button). A polite live region announces "Added person 3", "Removed person 2" and "Maximum of 5 reached".
 
-### Phase 4 — Demos and docs (≈ ½ day)
+### Phase 4 — Demos and docs — DONE
 
-1. One demo site (`demo/`, built with Vite) deployed to GitHub Pages: plain HTML, Bootstrap 5, and a "multiple independent groups" page.
-2. Replace `clone-demo-rollup-js/` with a short "use with a bundler" section in the README (Vite example). Delete the Rollup folder.
-3. Rewrite root README: install, 10-line quick start, options table, accessibility notes, migration from 0.x.
+1. Demo site on GitHub Pages (https://tristandenyer.github.io/clone-section-of-form-ES6-or-jQuery/demo/), deployed by `.github/workflows/pages.yml` on every push to `master`. No Vite: the pages are plain HTML that load `dist/`, so `scripts/build-site.mjs` copies the files into `_site/` and `scripts/check-site-links.mjs` checks every local link.
+2. Pages: `demo/index.html` (two groups, `data-` attributes), `demo/bootstrap.html` (Bootstrap 5.3), `demo/api.html` (`cloneGroup()` with a `<dialog>` confirmation, custom messages, event log). The 0.x and jQuery demos are linked as older versions. Each page has browser tests with an accessibility check.
+3. `clone-demo-rollup-js/` deleted. The README covers bundler use (`import { autoInit }`).
+4. Found while building the API demo: `cloneGroup()` failed on an element without `data-clone-group`. Fixed, with a unit test.
 
 ### Phase 5 — jQuery version (≈ 1 hour)
 

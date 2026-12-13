@@ -322,7 +322,9 @@ input[type="radio"] {
   line-height: 1.4;
   padding: 0.55rem 1.1rem;
   border-radius: var(--radius);
-  border: 1px solid transparent;
+  border: 1px solid var(--field-border);
+  background-color: var(--surface);
+  color: var(--ink);
   cursor: pointer;
   transition:
     background-color 0.15s,
@@ -485,6 +487,8 @@ input[type="radio"] {
 .item-actions,
 .group-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: flex-end;
   margin-bottom: 1.5rem;
 }
@@ -517,6 +521,33 @@ input[type="radio"] {
 }
 code {
   font-size: 0.9em;
+}
+
+.event-log {
+  color: var(--muted);
+  font-size: 0.875rem;
+  min-height: 1.5rem;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 24rem;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgba(28, 36, 48, 0.4);
+}
+dialog p {
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+.demo-list {
+  margin: 1rem 0 0;
+  padding-left: 1.1rem;
+}
+.demo-list li {
+  margin-bottom: 0.25rem;
 }
 
 /* Small screens ------------------------------------------------------------ */

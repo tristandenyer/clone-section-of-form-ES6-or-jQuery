@@ -5,15 +5,7 @@ import tseslint from "typescript-eslint";
 
 export default [
   {
-    ignores: [
-      "dist/",
-      "node_modules/",
-      "test-results/",
-      "playwright-report/",
-      "coverage/",
-      "clone-demo-rollup-js/",
-      "**/*.min.js",
-    ],
+    ignores: ["dist/", "_site/", "node_modules/", "test-results/", "playwright-report/", "coverage/", "**/*.min.js"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended.map((config) => ({ ...config, files: ["**/*.ts"] })),
@@ -38,7 +30,7 @@ export default [
   },
   {
     // Tooling and tests run in Node as ES modules.
-    files: ["*.{js,ts}", "tests/**/*.{js,mjs,ts}"],
+    files: ["*.{js,ts}", "tests/**/*.{js,mjs,ts}", "scripts/**/*.mjs"],
     languageOptions: {
       sourceType: "module",
       globals: { ...globals.node, ...globals.browser },

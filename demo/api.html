@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>clone-form JavaScript API</title>
+    <link rel="stylesheet" href="../css/demo.css" />
+  </head>
+
+  <body class="no-framework">
+    <div class="O_o"><a href="./">&laquo; All demos</a></div>
+
+    <div id="wrapper">
+      <div class="well">
+        <h2>JavaScript API</h2>
+        <p>
+          This group is set up with <code>cloneGroup()</code> instead of <code>data-</code> attributes. Removing a
+          ticket asks for confirmation in a dialog, the announcements use custom texts, and every event is listed
+          below the form.
+        </p>
+      </div>
+
+      <form id="sign-up_area" action="#" method="post">
+        <div id="tickets">
+          <fieldset data-clone-item class="clone-item">
+            <legend class="heading-reference">Ticket <span data-clone-index>1</span></legend>
+            <label for="holder">Ticket holder</label>
+            <input id="holder" name="tickets[0][holder]" type="text" autocomplete="off" />
+            <label for="seat">Seat</label>
+            <input id="seat" name="tickets[0][seat]" type="text" autocomplete="off" />
+            <div class="item-actions">
+              <button type="button" class="btn" data-clone-remove>Remove ticket</button>
+            </div>
+          </fieldset>
+
+          <div class="group-actions">
+            <button type="button" class="btn" data-clone-add>Add a ticket</button>
+          </div>
+        </div>
+
+        <div class="group-actions">
+          <button type="button" class="btn" id="add-two">Add two tickets with group.add()</button>
+          <button type="button" class="btn" id="remove-first">Remove ticket 1 with group.remove(0)</button>
+        </div>
+      </form>
+
+      <h3 class="group-title">Events</h3>
+      <ol id="event-log" class="event-log"></ol>
+    </div>
+
+    <dialog id="confirm-remove" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <p id="confirm-title"></p>
+        <div class="group-actions">
+          <button value="keep" class="btn">Keep it</button>
+          <button value="remove" class="btn btn-primary">Remove</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module">
+      import { cloneGroup } from "../dist/clone-form.js";
+
+      const dialog = document.getElementById("confirm-remove");
+
+      // Resolves to true when the user chooses "Remove".
+      function askToRemove(index) {
+        document.getElementById("confirm-title").textContent = `Remove ticket ${index + 1}?`;
+        dialog.showModal();
+        return new Promise((resolve) => {
+          dialog.addEventListener("close", () => resolve(dialog.returnValue === "remove"), { once: true });
+        });
+      }
+
+      const element = document.getElementById("tickets");
+      const group = cloneGroup(element, {
+        max: 4,
+        label: "ticket",
+        confirmRemove: (item, index) => askToRemove(index),
+        messages: {
+          added: (n) => `Ticket ${n} added. Enter the ticket holder's name.`,
+          removed: (n) => `Ticket ${n} removed.`,
+          limit: (max) => `That is the maximum of ${max} tickets per order.`,
+        },
+      });
+
+      const log = document.getElementById("event-log");
+      for (const type of ["clone:add", "clone:remove"]) {
+        element.addEventListener(type, (event) => {
+          const entry = document.createElement("li");
+          entry.textContent = `${type}: index ${event.detail.index}, ${group.items.length} ticket(s) now`;
+          log.append(entry);
+        });
+      }
+
+      document.getElementById("add-two").addEventListener("click", () => {
+        group.add();
+        group.add();
+      });
+      document.getElementById("remove-first").addEventListener("click", () => group.remove(0));
+    </script>
+  </body>
+</html>

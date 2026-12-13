@@ -16,9 +16,15 @@ A new library that replaces the 0.x script. See "Migrating from 0.x" in the READ
 - ESM build with no side effects, `<script>` build that sets up groups by itself, TypeScript types. About 2 KB compressed.
 - Release workflow that publishes to npm with provenance.
 
+### Fixed
+
+- `cloneGroup()` failed on an element that did not have the `data-clone-group` attribute.
+
 ### Changed
 
 - The repo root is now the npm package. The 0.x script in `ES6-JavaScript/` is published under the npm tag `legacy`.
+- Demo site on GitHub Pages with a basic form, a Bootstrap 5 example and a JavaScript API example.
+- Removed `clone-demo-rollup-js/`, which used Rollup 1 and plugins that are no longer maintained.
 
 ## ES6 0.1.5-alpha and jQuery 0.9.6.0 (2026-12-13)
 
